@@ -34,9 +34,9 @@ jobs:
       # Until then every run (scheduled or manual) is a dry run.
       LIVE: ${{ vars.PUBLISH_ENABLED == 'true' && (github.event_name == 'schedule' || inputs.mode == 'publish') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 

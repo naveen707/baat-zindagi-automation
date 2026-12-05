@@ -24,8 +24,8 @@ jobs:
       EXPECTED_IG_USERNAME: baatzindgiki.official
       GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Renew tokens
@@ -43,8 +43,8 @@ jobs:
       EXPECTED_IG_USERNAME: baatzindgiki.official
       GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Health check
