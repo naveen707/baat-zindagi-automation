@@ -65,7 +65,7 @@ TAGS = {
 }
 COMMON_TAGS = "#baatzindagiki #hindiquotes #hindi #quotes"
 NEGATIVE = ("vibrant cinematic digital painting, rich vivid colors, beautiful glowing light, "
-            "highly detailed, sharp focus, vertical poster composition, main subject in the lower half, "
+            "highly detailed, sharp focus, full-bleed edge-to-edge scene, no frame, no border, main subject in the lower half, "
             "clean uncluttered sky or wall in the upper third, no text, no letters, no words, no watermark")
 
 
@@ -104,7 +104,8 @@ def bg_pollinations(prompt, seed):
             img = Image.open(io.BytesIO(data))
             img.load()
             if img.width >= 512:
-                img = img.convert("RGB").crop((0, 0, img.width, int(img.height * 0.90)))
+                w, h = img.size  # trim edges (stray frames) and the bottom strip with the logo
+                img = img.convert("RGB").crop((int(w * 0.04), int(h * 0.03), int(w * 0.96), int(h * 0.90)))
                 return cover(img), "pollinations"
         except Exception as e:  # noqa: BLE001
             print(f"Pollinations attempt {attempt + 1} failed: {e}", file=sys.stderr)
