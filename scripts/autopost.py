@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""Generate the next post for a time slot: pick a quote, fetch a matching AI background,
+render the Hindi text on it, and write out/post.jpg + out/caption.txt.
+
+Slots (IST): 06 morning(bhakti) | 09 motivation | 12 lesson | 15 family | 18 shayari | 21 night(bhakti)
+
+Background sources, tried in order (all free):
+  1. Pollinations.ai text-to-image (no account needed)
+  2. Pexels stock photo, only if PEXELS_API_KEY is set
+  3. Built-in gradient, so a post never fails because of the background
+"""
+import argparse
+import io
+import json
+import os
+import random
+import sys
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, features
+
+ROOT = Path(__file__).resolve().parent.parent
+FONTS = ROOT / "assets" / "fonts"
+BANK = ROOT / "content" / "bank.json"
+STATE = ROOT / "content" / "state.json"
+W, H = 1080, 1350
+IST = timezone(timedelta(hours=5, minutes=30))
+
+SLOTS = {"06": "morning", "09": "motivation", "12": "lesson", "15": "family", "18": "shayari", "21": "night"}
+
+STYLE = {
+    "morning":    {"header": "॥ शुभ प्रभात ॥", "hl": "#FFC93C", "pos": "top",
+                   "fallback": ("#3a1c06", "#c76b16"), "pexels": "temple diya sunrise"},
+    "motivation": {"header": None, "hl": "#FFC93C", "pos": "top",
+                   "fallback": ("#0f1c3f", "#123c5a"), "pexels": "mountain sunrise hiker"},
+    "lesson":     {"header": None, "hl": "#FFB347", "pos": "top",
+                   "fallback": ("#1d2a26", "#3e5c50"), "pexels": "lonely bench evening"},
+    "family":     {"header": None, "hl": "#FF9A6B", "pos": "top",
+                   "fallback": ("#3b1408", "#8a3b12"), "pexels": "indian family warm"},
+    "shayari":    {"header": None, "hl": "#FF8FB1", "pos": "top",
+                   "fallback": ("#1a0f1f", "#3b1530"), "pexels": "rain window night"},
+    "night":      {"header": "॥ शुभ रात्रि ॥", "hl": "#9FD3FF", "pos": "top",
+                   "fallback": ("#050b1f", "#1b2a5a"), "pexels": "moon night temple"},
+}
+
+CAPTIONS = {
+    "morning": "🙏 सुप्रभात! आपका दिन शुभ और मंगलमय हो।\n\nजय श्री राम 🙏 हर हर महादेव 🙏 राधे राधे",
+    "motivation": "💪 आज का हौसला — इसे पढ़िए और आगे बढ़िए।",
+    "lesson": "📖 ज़िंदगी का एक सबक, जो हर किसी को समझना चाहिए।",
+    "family": "❤️ रिश्तों की क़दर कीजिए — माँ, पापा, भाई, बहन… यही असली दौलत है।",
+    "shayari": "💔 कुछ बातें दिल से निकलती हैं और दिल तक पहुँचती हैं।",
+    "night": "🌙 शुभ रात्रि! भगवान आपको सुकून भरी नींद दें। 🙏",
+}
+TAGS = {
+    "morning": "#सुप्रभात #goodmorning #bhakti #jaishreeram #harharmahadev #radheradhe #suvichar",
+    "motivation": "#motivation #hindimotivation #hausla #success #motivationalquotes #suvichar",
+    "lesson": "#lifelessons #zindagi #hindiquotes #sachibaatein #lifequotes #suvichar",
+    "family": "#maa #papa #family #parents #bhaibehen #rishte #familyquotes",
+    "shayari": "#shayari #hindishayari #sadshayari #emotional #dilkibaat #hindipoetry",
+    "night": "#शुभरात्रि #goodnight #bhakti #mahadev #jaishreeram #sukoon",
+}
+COMMON_TAGS = "#baatzindagiki #hindiquotes #hindi #quotes"
+NEGATIVE = ("cinematic digital painting, rich colors, soft dramatic lighting, highly detailed, "
+            "vertical composition, dark empty negative space in the upper half for text, "
+            "no text, no letters, no words, no watermark, no logo")
+
+
+def font(name, size):
+    return ImageFont.truetype(str(FONTS / name), size, layout_engine=ImageFont.Layout.RAQM)
+
+
+def hex_rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+# ------------------------------------------------------------------ backgrounds
+
+def http_get(url, headers=None, timeout=150):
+    req = urllib.request.Request(url, headers={"User-Agent": "baatzindagiki-autopost/1.0", **(headers or {})})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def cover(img):
+    img = img.convert("RGB")
+    s = max(W / img.width, H / img.height)
+    img = img.resize((round(img.width * s), round(img.height * s)), Image.LANCZOS)
+    l, t = (img.width - W) // 2, (img.height - H) // 2
+    return img.crop((l, t, l + W, t + H))
+
+
+def bg_pollinations(prompt, seed):
+    url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(f"{prompt}, {NEGATIVE}")
+           + f"?width={W}&height={H}&seed={seed}&nologo=true&model=flux")
+    for attempt in range(3):
+        try:
+            data = http_get(url)
+            img = Image.open(io.BytesIO(data))
+            img.load()
+            if img.width >= 512:
+                return cover(img), "pollinations"
+        except Exception as e:  # noqa: BLE001
+            print(f"Pollinations attempt {attempt + 1} failed: {e}", file=sys.stderr)
+        time.sleep(20)
+    return None, None
+
+
+def bg_pexels(query, seed):
+    key = os.environ.get("PEXELS_API_KEY", "").strip()
+    if not key:
+        return None, None
+    try:
+        res = json.loads(http_get("https://api.pexels.com/v1/search?" + urllib.parse.urlencode(
+            {"query": query, "orientation": "portrait", "per_page": 30}), {"Authorization": key}, 30))
+        photos = res.get("photos") or []
+        if not photos:
+            return None, None
+        ph = random.Random(seed).choice(photos)
+        img = Image.open(io.BytesIO(http_get(ph["src"]["large2x"], timeout=60)))
+        return cover(img), f"pexels:{ph['id']}"
+    except Exception as e:  # noqa: BLE001
+        print(f"Pexels failed: {e}", file=sys.stderr)
+        return None, None
+
+
+def bg_gradient(c1, c2):
+    a, b = hex_rgb(c1), hex_rgb(c2)
+    grad = Image.linear_gradient("L").resize((W, H))
+    return Image.composite(Image.new("RGB", (W, H), b), Image.new("RGB", (W, H), a), grad), "gradient"
+
+
+# ------------------------------------------------------------------ text layout
+
+def parse(text):
+    """'a *b c*। d' -> lines of [(segment, highlighted, space_after)]; '*' may sit mid-word."""
+    lines, on = [], False
+    for raw in text.split("\n"):
+        segs = []
+        words = raw.split()
+        for wi, w in enumerate(words):
+            parts = w.split("*")
+            for pi, part in enumerate(parts):
+                if pi > 0:
+                    on = not on
+                if part:
+                    segs.append([part, on, False])
+            if segs:
+                segs[-1][2] = wi < len(words) - 1
+        lines.append([tuple(x) for x in segs])
+    return lines
+
+
+def line_text(segs):
+    return "".join(t + (" " if sp else "") for t, _, sp in segs)
+
+
+def line_width(d, segs, f):
+    return d.textlength(line_text(segs), font=f)
+
+
+def layout(d, text, font_name, max_w, max_h):
+    lines = parse(text)
+    for size in range(76, 39, -2):
+        f = font(font_name, size)
+        lh = int(size * 1.38)
+        if all(line_width(d, ln, f) <= max_w for ln in lines) and lh * len(lines) <= max_h:
+            return f, lines, lh
+    # fallback: word wrap at the smallest size
+    f = font(font_name, 40)
+    out = []
+    for ln in lines:
+        cur = []
+        for seg in ln:
+            if cur and cur[-1][2] and line_width(d, cur + [seg], f) > max_w:
+                cur[-1] = (cur[-1][0], cur[-1][1], False)
+                out.append(cur)
+                cur = []
+            cur.append(seg)
+        out.append(cur)
+    return f, out, int(40 * 1.38)
+
+
+def draw_text_block(base, lines, f, lh, top, hl_color):
+    """Draw centered lines with a soft shadow; highlighted words in hl_color."""
+    shadow = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    fg = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fg)
+    space = fd.textlength(" ", font=f)
+    y = top
+    for ln in lines:
+        x = (W - line_width(fd, ln, f)) / 2
+        for word, hl, sp in ln:
+            col = hex_rgb(hl_color) if hl else (255, 255, 255)
+            sd.text((x + 3, y + 4), word, font=f, fill=(0, 0, 0, 230), anchor="ls")
+            fd.text((x, y), word, font=f, fill=col + (255,), anchor="ls")
+            x += fd.textlength(word, font=f) + (space if sp else 0)
+        y += lh
+    shadow = shadow.filter(ImageFilter.GaussianBlur(6))
+    return Image.alpha_composite(Image.alpha_composite(base, shadow), fg)
+
+
+def compose(bg, category, text):
+    st = STYLE[category]
+    img = ImageEnhance.Brightness(bg).enhance(0.92).convert("RGBA")
+
+    # Dark scrim behind the text area so any background stays readable.
+    scrim = Image.new("L", (1, H))
+    for y in range(H):
+        if y < 760:
+            a = 175 - int(60 * (y / 760))
+        elif y < 980:
+            a = int(115 * (1 - (y - 760) / 220))
+        else:
+            a = int(110 * ((y - 980) / (H - 980)) ** 2)
+        scrim.putpixel((0, y), max(0, a))
+    img = Image.alpha_composite(img, Image.merge("RGBA", [Image.new("L", (W, H), 0)] * 3 + [scrim.resize((W, H))]))
+
+    d = ImageDraw.Draw(img)
+    top = 150
+    if st["header"]:
+        hf = font("RozhaOne-Regular.ttf", 64)
+        img = draw_text_block(img, [[(st["header"], True, False)]], hf, 80, 170, st["hl"])
+        top = 260
+    f, lines, lh = layout(d, text, "Mukta-ExtraBold.ttf", W - 160, 760 - top)
+    img = draw_text_block(img, lines, f, lh, top + f.size, st["hl"])
+
+    # Watermark bottom-right, like the existing posts.
+    wf = font("RozhaOne-Regular.ttf", 34)
+    wd = ImageDraw.Draw(img)
+    wd.text((W - 48 + 2, H - 52 + 2), "बात ज़िंदगी की", font=wf, fill=(0, 0, 0, 160), anchor="rs")
+    wd.text((W - 48, H - 52), "बात ज़िंदगी की", font=wf, fill=(255, 255, 255, 235), anchor="rs")
+    return img.convert("RGB")
+
+
+def caption_for(category, text):
+    plain = text.replace("*", "").replace("\n", " ").replace("  ", " ")
+    return (f"{plain}\n\n{CAPTIONS[category]}\n\n"
+            f"अगर ये बात दिल को छू गई, तो अपनों के साथ ज़रूर शेयर करें और @baatzindgiki.official को फ़ॉलो करें।\n\n"
+            f"{TAGS[category]} {COMMON_TAGS}")
+
+
+# ------------------------------------------------------------------ slot + state
+
+def current_slot():
+    now = datetime.now(IST)
+    mins = now.hour * 60 + now.minute
+    return min(SLOTS, key=lambda s: abs(int(s) * 60 - mins))
+
+
+def main():
+    if not features.check("raqm"):
+        sys.exit("Pillow is missing libraqm, so Hindi text would render incorrectly. Install libraqm.")
+    p = argparse.ArgumentParser()
+    p.add_argument("--slot", default="auto")
+    p.add_argument("--out", default="out")
+    p.add_argument("--index", type=int, help="force a quote index (preview)")
+    p.add_argument("--no-network", action="store_true", help="skip AI/Pexels, use gradient (local preview)")
+    p.add_argument("--advance", action="store_true", help="save the rotation position (live runs only)")
+    a = p.parse_args()
+
+    slot = current_slot() if a.slot in ("auto", "") else a.slot.zfill(2)
+    if slot not in SLOTS:
+        sys.exit(f"Unknown slot {slot}")
+    category = SLOTS[slot]
+    bank = json.loads(BANK.read_text(encoding="utf-8"))[category]
+    state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    idx = a.index if a.index is not None else state.get(category, 0) % len(bank)
+    item = bank[idx]
+    seed = int(datetime.now(IST).strftime("%Y%m%d")) * 10 + int(slot) // 3
+
+    bg, src = (None, None)
+    if not a.no_network:
+        bg, src = bg_pollinations(item["p"], seed)
+        if bg is None:
+            bg, src = bg_pexels(STYLE[category]["pexels"], seed)
+    if bg is None:
+        bg, src = bg_gradient(*STYLE[category]["fallback"])
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    compose(bg, category, item["t"]).save(out / "post.jpg", "JPEG", quality=92, optimize=True)
+    (out / "caption.txt").write_text(caption_for(category, item["t"]), encoding="utf-8")
+    print(f"slot={slot} category={category} index={idx}/{len(bank)} background={src}")
+
+    if a.advance:
+        state[category] = (idx + 1) % len(bank)
+        STATE.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    gh = os.environ.get("GITHUB_OUTPUT")
+    if gh:
+        with open(gh, "a") as fh:
+            fh.write(f"slot={slot}\ncategory={category}\nbackground={src}\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -268,6 +268,28 @@ def cmd_post(args):
     QUEUE.write_text(json.dumps(queue[1:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def cmd_publish(args):
+    """Publish one already-rendered image (used by the 6-times-a-day autopost workflow)."""
+    token, ig_id = env("IG_PAGE_TOKEN"), env("IG_USER_ID")
+    caption = Path(args.caption_file).read_text(encoding="utf-8").strip()
+    if len(caption) > 2200:
+        die("Caption exceeds Instagram's 2,200 character limit.")
+    verify_account(token, ig_id)
+    used, total = publishing_quota(token, ig_id)
+    if used >= total:
+        die("Daily publishing limit reached.")
+    print(f"Image: {args.image_url}")
+    cid = graph("POST", f"{ig_id}/media", token, image_url=args.image_url, caption=caption)["id"]
+    print(f"Created unpublished container {cid}")
+    wait_for_container(token, cid)
+    if args.dry_run:
+        print("DRY RUN: media accepted by Instagram; stopped before media_publish. Nothing was posted.")
+        return
+    media_id = graph("POST", f"{ig_id}/media_publish", token, creation_id=cid)["id"]
+    link = graph("GET", media_id, token, fields="permalink").get("permalink", "")
+    print(f"PUBLISHED media {media_id} {link}")
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -276,8 +298,13 @@ def main():
     sub.add_parser("check")
     pp = sub.add_parser("post")
     pp.add_argument("--dry-run", action="store_true")
+    pb = sub.add_parser("publish")
+    pb.add_argument("--image-url", required=True)
+    pb.add_argument("--caption-file", required=True)
+    pb.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
-    {"setup": cmd_setup, "refresh": cmd_refresh, "check": cmd_check, "post": cmd_post}[args.cmd](args)
+    {"setup": cmd_setup, "refresh": cmd_refresh, "check": cmd_check, "post": cmd_post,
+     "publish": cmd_publish}[args.cmd](args)
 
 
 if __name__ == "__main__":
