@@ -1,0 +1,60 @@
+name: Daily Instagram post
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # 03:30 UTC = 09:00 AM IST, every day
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run = test without posting; publish = post now (needs PUBLISH_ENABLED=true)"
+        type: choice
+        options: [dry-run, publish]
+        default: dry-run
+
+concurrency:
+  group: instagram-post
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
+      META_APP_ID: ${{ vars.META_APP_ID }}
+      META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+      IG_USER_ID: ${{ vars.IG_USER_ID }}
+      EXPECTED_IG_USERNAME: baatzindgiki.official
+      GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
+      MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}
+      # Live posting happens only when you set the repo variable PUBLISH_ENABLED=true.
+      # Until then every run (scheduled or manual) is a dry run.
+      LIVE: ${{ vars.PUBLISH_ENABLED == 'true' && (github.event_name == 'schedule' || inputs.mode == 'publish') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Publish (or dry run)
+        run: |
+          if [ "$LIVE" = "true" ]; then
+            echo "Mode: LIVE PUBLISH"
+            python scripts/ig_publisher.py post
+          else
+            echo "Mode: DRY RUN (nothing will be posted)"
+            python scripts/ig_publisher.py post --dry-run
+          fi
+
+      - name: Record posted item
+        if: env.LIVE == 'true'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/queue.json content/posted.json
+          git diff --cached --quiet || git commit -m "Posted to Instagram $(date -u +%F)"
+          git push

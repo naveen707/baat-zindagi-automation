@@ -1,0 +1,28 @@
+name: Token setup (run once)
+
+# Run manually after saving a fresh Graph API Explorer token as the FB_USER_TOKEN secret.
+# Exchanges it for a long-lived token, finds @baatzindgiki.official, and stores
+# IG_PAGE_TOKEN + IG_USER_ID. No token is ever printed in the logs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FB_USER_TOKEN: ${{ secrets.FB_USER_TOKEN }}
+      META_APP_ID: ${{ vars.META_APP_ID }}
+      META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+      GH_TOKEN: ${{ secrets.GH_PAT }}
+      EXPECTED_IG_USERNAME: baatzindgiki.official
+      GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/ig_publisher.py setup

@@ -1,0 +1,51 @@
+name: Token health + renewal
+
+# Weekly: renews the 60-day user token and re-derives the Page token, then checks
+# that the token still points at @baatzindgiki.official with publish permission.
+# If anything is wrong the run fails and GitHub emails you.
+on:
+  schedule:
+    - cron: "0 2 * * 1"   # Mondays 07:30 AM IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FB_USER_TOKEN: ${{ secrets.FB_USER_TOKEN }}
+      META_APP_ID: ${{ vars.META_APP_ID }}
+      META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+      GH_TOKEN: ${{ secrets.GH_PAT }}
+      IG_USER_ID: ${{ vars.IG_USER_ID }}
+      EXPECTED_IG_USERNAME: baatzindgiki.official
+      GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Renew tokens
+        run: python scripts/ig_publisher.py refresh
+
+  check:
+    needs: refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
+      IG_USER_ID: ${{ vars.IG_USER_ID }}
+      META_APP_ID: ${{ vars.META_APP_ID }}
+      META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+      EXPECTED_IG_USERNAME: baatzindgiki.official
+      GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Health check
+        run: python scripts/ig_publisher.py check
