@@ -64,9 +64,9 @@ TAGS = {
     "night": "#शुभरात्रि #goodnight #bhakti #mahadev #jaishreeram #sukoon",
 }
 COMMON_TAGS = "#baatzindagiki #hindiquotes #hindi #quotes"
-NEGATIVE = ("cinematic digital painting, rich colors, soft dramatic lighting, highly detailed, "
-            "vertical composition, dark empty negative space in the upper half for text, "
-            "no text, no letters, no words, no watermark, no logo")
+NEGATIVE = ("vibrant cinematic digital painting, rich vivid colors, beautiful glowing light, "
+            "highly detailed, sharp focus, vertical poster composition, main subject in the lower half, "
+            "clean uncluttered sky or wall in the upper third, no text, no letters, no words, no watermark")
 
 
 def font(name, size):
@@ -95,14 +95,16 @@ def cover(img):
 
 
 def bg_pollinations(prompt, seed):
+    # Ask for a taller image and cut the bottom strip, where the free tier stamps its small logo.
     url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(f"{prompt}, {NEGATIVE}")
-           + f"?width={W}&height={H}&seed={seed}&nologo=true&model=flux")
+           + f"?width={W}&height={H + 140}&seed={seed}&nologo=true&enhance=true&model=flux")
     for attempt in range(3):
         try:
             data = http_get(url)
             img = Image.open(io.BytesIO(data))
             img.load()
             if img.width >= 512:
+                img = img.convert("RGB").crop((0, 0, img.width, int(img.height * 0.90)))
                 return cover(img), "pollinations"
         except Exception as e:  # noqa: BLE001
             print(f"Pollinations attempt {attempt + 1} failed: {e}", file=sys.stderr)
@@ -207,17 +209,17 @@ def draw_text_block(base, lines, f, lh, top, hl_color):
 
 def compose(bg, category, text):
     st = STYLE[category]
-    img = ImageEnhance.Brightness(bg).enhance(0.92).convert("RGBA")
+    img = ImageEnhance.Contrast(ImageEnhance.Color(bg).enhance(1.18)).enhance(1.06).convert("RGBA")
 
     # Dark scrim behind the text area so any background stays readable.
     scrim = Image.new("L", (1, H))
     for y in range(H):
         if y < 760:
-            a = 175 - int(60 * (y / 760))
+            a = 150 - int(60 * (y / 760))
         elif y < 980:
-            a = int(115 * (1 - (y - 760) / 220))
+            a = int(90 * (1 - (y - 760) / 220))
         else:
-            a = int(110 * ((y - 980) / (H - 980)) ** 2)
+            a = int(90 * ((y - 980) / (H - 980)) ** 2)
         scrim.putpixel((0, y), max(0, a))
     img = Image.alpha_composite(img, Image.merge("RGBA", [Image.new("L", (W, H), 0)] * 3 + [scrim.resize((W, H))]))
 
