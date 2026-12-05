@@ -1,164 +1,614 @@
 {
-  "morning": [
-    {"t": "सुबह की पहली किरण के साथ\nईश्वर का नाम लीजिए,\n*पूरा दिन* अपने आप सँवर जाएगा।", "p": "brass diya glowing on ancient temple steps at sunrise, marigold petals, golden mist"},
-    {"t": "जो सब कुछ भगवान पर छोड़ देते हैं,\nउनकी चिंता *भगवान ख़ुद* करते हैं।", "p": "pink lotus flower floating on a calm river at dawn, soft sun rays through mist"},
-    {"t": "हर सुबह एक नया मौका है,\nईश्वर का *शुक्रिया* करके\nदिन की शुरुआत कीजिए।", "p": "silhouette of a person with folded hands facing the sunrise over misty mountains"},
-    {"t": "मंदिर की घंटी की तरह\nमन को भी रोज़ *जगाना* पड़ता है।", "p": "brass temple bells hanging in a stone temple, morning light, incense smoke"},
-    {"t": "कान्हा की बाँसुरी जैसी\nमीठी हो आपकी *आज की सुबह*।", "p": "wooden flute and a peacock feather on yellow silk cloth, morning sunlight, marigold flowers"},
-    {"t": "महादेव का नाम लेकर निकलिए,\n*रास्ते* ख़ुद आसान हो जाते हैं।", "p": "trishul and damru silhouette on a Himalayan peak at sunrise, sea of clouds"},
-    {"t": "माँ के आशीर्वाद और ईश्वर की कृपा से\nबड़ा कोई *ख़ज़ाना* नहीं।", "p": "an elderly woman's hands holding a brass pooja thali with a lit diya and flowers, warm light"},
-    {"t": "बजरंगबली की कृपा से\nआज का दिन *हिम्मत* से भरा रहे।", "p": "saffron flag waving on a hilltop temple at sunrise, orange sky, birds"},
-    {"t": "श्री राम का नाम\nहर मुश्किल का *सबसे सरल* हल है।", "p": "golden sunrise over river ghats with a grand temple, bow and arrow silhouette in the sky"},
-    {"t": "गणपति बप्पा हर विघ्न हरें,\nआपका दिन *शुभ और मंगलमय* हो।", "p": "modak sweets, marigold garland and a brass diya on a red cloth, festive morning light"},
-    {"t": "प्रार्थना शब्दों से नहीं,\n*सच्चे मन* से होती है।", "p": "folded hands holding a rudraksha mala, soft morning sunlight, blurred temple background"},
-    {"t": "सूरज रोज़ सिखाता है—\nरात कितनी भी अँधेरी हो,\n*सुबह ज़रूर* आती है।", "p": "sun rising over the Ganga river ghats of Varanasi, wooden boats, golden water"},
-    {"t": "तुलसी के आँगन वाली सुबह\nघर में *सुकून* ले आती है।", "p": "tulsi plant in an Indian courtyard with a small diya and rangoli, early morning light"},
-    {"t": "जिसने ईश्वर पर भरोसा रखा,\nउसने कभी *अकेलापन* नहीं जाना।", "p": "a lone traveler walking toward a small temple on a hill at sunrise"},
-    {"t": "आज की सुबह कहती है—\nबीती बातें छोड़िए,\n*नई शुरुआत* कीजिए।", "p": "dewdrops on a fresh green leaf with warm sunrise bokeh"},
-    {"t": "मुस्कुराकर दिन शुरू कीजिए,\nदेखकर *भगवान भी* मुस्कुराते हैं।", "p": "sunflower field at sunrise, warm golden light, small temple far away"},
-    {"t": "शिव की शांति, कृष्ण का प्रेम\nऔर राम की मर्यादा—\nयही है *जीवन का सार*।", "p": "om symbol carved on an ancient stone glowing in morning light beside a river"},
-    {"t": "शंख की ध्वनि की तरह\nआपका दिन *पवित्र* हो।", "p": "conch shell on red silk with flowers and a brass diya, morning sunlight"},
-    {"t": "ईश्वर देता है तो\n*सही समय* पर देता है,\nबस धैर्य रखिए।", "p": "an hourglass beside a glowing diya on a temple floor, golden morning light"},
-    {"t": "सुबह का पहला विचार अच्छा हो,\nतो *पूरा दिन* अच्छा बीतता है।", "p": "a cup of masala chai on a window sill with sunrise and marigold flowers"},
-    {"t": "कृपा उसी पर बरसती है\nजो *दूसरों का भला* सोचता है।", "p": "flower petals falling over a temple courtyard at sunrise, warm light"},
-    {"t": "आँखें खुलते ही\n\"धन्यवाद भगवान\" कहना\n*सबसे सुंदर* प्रार्थना है।", "p": "sunlight through a window onto a small home prayer altar with a diya and flowers"},
-    {"t": "माँ दुर्गा की शक्ति\nआपके हर कदम में *साहस* भरे।", "p": "red chunari, a trident and lotus flowers in morning light at a temple"},
-    {"t": "जीवन की हर सुबह\nईश्वर का दिया *तोहफ़ा* है।", "p": "golden sunrise over a misty valley with a small temple on a hill"},
-    {"t": "श्रद्धा रखिए, सब्र रखिए,\n*बाकी सब* वो सँभाल लेगा।", "p": "white temple with oil lamps at dawn, peaceful courtyard, doves"}
-  ],
-  "motivation": [
-    {"t": "रास्ते मुश्किल हैं तो क्या हुआ,\nक़दम तो तुम्हारे अपने हैं।\nचलते रहो, *मंज़िल ख़ुद*\nपता पूछेगी।", "p": "a lone hiker on a mountain trail at sunrise, dramatic clouds"},
-    {"t": "गिरना हार नहीं है,\n*उठने से इनकार* करना\nहार है।", "p": "an athlete getting up from the running track at dawn, dramatic light"},
-    {"t": "जो लोग आज हँसते हैं,\nकल वही *तालियाँ* बजाएँगे।", "p": "a young man standing alone on a theater stage under a spotlight, empty seats"},
-    {"t": "सपने बड़े रखो,\nपर *मेहनत* उनसे भी बड़ी।", "p": "a student studying late at night under a desk lamp, city lights through the window"},
-    {"t": "वक़्त सबका आता है,\nबस *तैयारी* अधूरी\nनहीं होनी चाहिए।", "p": "an archer drawing a bow in an open field at sunrise"},
-    {"t": "आराम की आदत\n*सपनों की सबसे बड़ी*\nदुश्मन है।", "p": "an alarm clock on a bedside table with sunrise through the window"},
-    {"t": "धीरे चलना ग़लत नहीं,\n*रुक जाना* ग़लत है।", "p": "a tortoise walking on a forest path at sunrise, soft focus"},
-    {"t": "अपनी तुलना किसी और से नहीं,\n*कल वाले ख़ुद* से करो।", "p": "a person looking at their reflection in still lake water at dawn"},
-    {"t": "हालात चाहे जैसे हों,\n*हौसला* हमेशा बड़ा रखो।", "p": "a small boat in a stormy sea heading toward a glowing lighthouse"},
-    {"t": "जिस दिन डर से आगे निकल गए,\nउस दिन *जीत* पक्की है।", "p": "a person leaping across a cliff gap at sunset, epic sky"},
-    {"t": "मेहनत की आग में तपकर ही\n*सोना* चमकता है।", "p": "a blacksmith forge with flying sparks and glowing metal, dark workshop"},
-    {"t": "लोग क्या कहेंगे—\nये सोचते-सोचते\n*कई सपने* मर जाते हैं।", "p": "crowd silhouettes and one person walking in the opposite direction toward light"},
-    {"t": "छोटी शुरुआत से मत शर्माओ,\n*हर बड़ा पेड़* कभी बीज था।", "p": "a small sapling growing from dark soil in a ray of sunlight"},
-    {"t": "थक जाओ तो आराम कर लो,\nपर *हार मत* मानो।", "p": "a marathon runner resting hands on knees on an empty road at sunrise"},
-    {"t": "आज की मेहनत\nकल की *पहचान* बनती है।", "p": "silhouette of a worker on a rising building at sunrise"},
-    {"t": "मुश्किलें इसलिए आती हैं\nताकि पता चले—\n*तुम कितने मज़बूत* हो।", "p": "a lone tree standing strong in a storm, lightning in the distance"},
-    {"t": "मौके दरवाज़ा नहीं खटखटाते,\n*दरवाज़ा ख़ुद* बनाना पड़ता है।", "p": "a person opening a glowing door in a dark room, light pouring in"},
-    {"t": "ख़ामोशी से मेहनत करो,\n*कामयाबी शोर* मचा देगी।", "p": "a quiet desk with books and a lamp at dawn, city skyline outside"},
-    {"t": "जो ख़ुद पर भरोसा करता है,\nउसे *क़िस्मत* का\nइंतज़ार नहीं रहता।", "p": "a climber reaching a mountain summit with a flag, golden hour"},
-    {"t": "हर \"ना\" के बाद\nएक *\"हाँ\"* तुम्हारा\nइंतज़ार कर रही है।", "p": "a long corridor of closed doors with one door open and glowing"},
-    {"t": "अँधेरा कितना भी हो,\nरोशनी के लिए *एक दीया*\nकाफ़ी है।", "p": "a single diya glowing in a dark room, warm light"},
-    {"t": "सीढ़ियाँ एक-एक करके चढ़ो,\n*छलाँग* अक्सर गिराती है।", "p": "a long stone staircase up a hill toward a temple at sunrise"},
-    {"t": "आज मुश्किल है,\nकल *आसान* होगा—\nबस आज हार मत मानना।", "p": "sunrise after rain with a rainbow over green fields"},
-    {"t": "दूसरों के रास्ते पर नहीं,\n*अपने रास्ते* पर चलो।", "p": "a fork in a forest path with sunlight falling on one way"},
-    {"t": "सपनों की कोई उम्र नहीं होती,\n*शुरुआत* आज से करो।", "p": "an elderly man painting on a canvas by a sunny window"}
-  ],
-  "lesson": [
-    {"t": "हर किसी को\nअपनी कहानी मत सुनाओ,\nकुछ लोग सुनते सिर्फ़\n*तमाशा देखने* के लिए हैं।", "p": "a lone man sitting on a bench while a blurred crowd passes by, evening"},
-    {"t": "वक़्त और लोग\nदोनों *बदलते* हैं,\nबस पहचानना आना चाहिए।", "p": "an old clock tower with falling autumn leaves, warm evening light"},
-    {"t": "जो आपकी ख़ामोशी नहीं समझते,\nवो आपके *शब्द* भी\nनहीं समझेंगे।", "p": "two people sitting at opposite ends of a bench on a rainy evening"},
-    {"t": "पैसा सब कुछ नहीं,\nपर *पैसे की क़दर*\nबहुत कुछ सिखा देती है।", "p": "a glass jar of coins with a small plant growing from it, warm light"},
-    {"t": "ग़ुस्से में लिया फ़ैसला\nअक्सर *पछतावा* बनकर\nलौटता है।", "p": "a shattered glass on a wooden table in dim moody light"},
-    {"t": "ज़िंदगी में सबसे महँगी चीज़\n*सुकून* है।", "p": "a person sitting peacefully by a calm lake at golden hour"},
-    {"t": "अच्छे लोगों की पहचान\n*बुरे वक़्त* में होती है।", "p": "a hand reaching down to help a person up on a rainy street"},
-    {"t": "जो बीत गया उसे पकड़कर\nमत बैठो, *आगे बढ़ना*\nही ज़िंदगी है।", "p": "a train leaving a station while a person walks forward on the platform"},
-    {"t": "सबको ख़ुश रखने के चक्कर में\n*ख़ुद को* मत भूलो।", "p": "a person looking into a mirror in soft window light"},
-    {"t": "कम बोलना कमज़ोरी नहीं,\n*समझदारी* है।", "p": "a wise old man sitting quietly under a huge banyan tree"},
-    {"t": "दिखावे की दोस्ती से\n*अकेलापन* बेहतर है।", "p": "a lone tree on a hill at sunset, vast sky"},
-    {"t": "ज़रूरत से ज़्यादा भरोसा\nअक्सर *सबक* बनकर\nलौटता है।", "p": "a torn paper boat drifting on dark water"},
-    {"t": "ज़िंदगी आसान नहीं होती,\n*उसे आसान बनाना*\nपड़ता है।", "p": "a potter shaping clay on a wheel, warm workshop light"},
-    {"t": "जो वक़्त की क़दर नहीं करता,\n*वक़्त उसकी* क़दर\nनहीं करता।", "p": "sand slipping through an open hand in golden light"},
-    {"t": "तारीफ़ से ज़्यादा\n*आलोचना* इंसान को\nबनाती है।", "p": "a sculptor chiseling a stone statue, dust in light beams"},
-    {"t": "रिश्ते निभाने से चलते हैं,\n*गिनाने* से नहीं।", "p": "two hands holding cups of chai together, warm cozy light"},
-    {"t": "सीखना कभी बंद मत करो,\nक्योंकि *ज़िंदगी पढ़ाना*\nबंद नहीं करती।", "p": "open old books on a wooden table in morning sunlight"},
-    {"t": "हर मुस्कुराता चेहरा\n*ख़ुश* हो, ज़रूरी नहीं।", "p": "a person smiling faintly behind a rain-streaked window"},
-    {"t": "लोगों की बातों से नहीं,\n*अपने कर्मों* से\nपहचान बनाओ।", "p": "footprints on sand leading toward the sunrise"},
-    {"t": "बुरा वक़्त भी गुज़र जाता है,\nबस *इंसान बने* रहना।", "p": "storm clouds passing over a field with sunlight breaking through"},
-    {"t": "जितनी चादर हो,\nउतने ही *पैर फैलाओ*।", "p": "a simple village home lit by a lantern at evening"},
-    {"t": "सही वक़्त का इंतज़ार मत करो,\n*वक़्त को सही* बनाओ।", "p": "an antique pocket watch lying on an old map"},
-    {"t": "मीठा बोलना मुफ़्त है,\nफिर भी लोग इसमें\n*कंजूसी* करते हैं।", "p": "people chatting warmly at a roadside tea stall at dusk"},
-    {"t": "दूसरों की ग़लती माफ़ करो,\nपर *अपनी ग़लती*\nदोबारा मत करो।", "p": "a person walking away along an autumn path with fallen leaves"},
-    {"t": "शांत समंदर ने कभी\n*कुशल नाविक*\nनहीं बनाया।", "p": "a sailor steering a wooden boat through stormy waves"}
-  ],
-  "family": [
-    {"t": "माँ की दुआ और पिता का साया\nजिसके सिर पर है,\nवो दुनिया का\n*सबसे अमीर* इंसान है।", "p": "silhouettes of a mother and father holding a child's hands at sunset"},
-    {"t": "माँ ने कभी अपनी थकान नहीं गिनी,\nऔर *हम कभी* गिनती\nसीख नहीं पाए।", "p": "an Indian mother cooking in a kitchen at dawn, warm light, steam"},
-    {"t": "पिता की ख़ामोशी में\n*सबसे ज़्यादा फ़िक्र*\nछिपी होती है।", "p": "an Indian father's silhouette looking out of a window at night"},
-    {"t": "भाई वो दोस्त है\nजो *बिना कहे*\nसाथ खड़ा रहता है।", "p": "two brothers sitting together on a rooftop at sunset"},
-    {"t": "बहन की राखी सिर्फ़ धागा नहीं,\n*भरोसे का बंधन* है।", "p": "close-up of a rakhi being tied on a wrist, warm festive light"},
-    {"t": "माँ-बाप को वक़्त दीजिए,\nक्योंकि *उनके पास वक़्त*\nकम है।", "p": "an elderly Indian couple sitting on a porch with one empty chair, evening"},
-    {"t": "जिस घर में बड़ों की *इज़्ज़त* होती है,\nवहाँ बरकत अपने आप आती है।", "p": "an Indian joint family having dinner together under warm lamp light"},
-    {"t": "पिता के जूते पहनकर पता चला,\n*रास्ते कितने* कठिन थे।", "p": "old worn leather shoes beside a wooden door in morning light"},
-    {"t": "माँ की गोद—\nदुनिया का *इकलौता कोना*\nजहाँ हर दर्द भूल जाता है।", "p": "a child sleeping in a mother's lap, soft lamp light"},
-    {"t": "दादा-दादी की कहानियाँ\n*संस्कारों की*\nपहली पाठशाला हैं।", "p": "a grandfather telling stories to children under a starry sky with a lantern"},
-    {"t": "बहन घर की *रौनक* होती है,\nउसकी हँसी सँभालकर रखिए।", "p": "a young Indian girl laughing in a courtyard with marigold flowers"},
-    {"t": "पैसा कमाने निकले थे,\nपर *माँ के हाथ का खाना*\nकहीं नहीं मिला।", "p": "a home-cooked thali with roti and dal on a wooden table, steam rising"},
-    {"t": "माँ-बाप की डाँट में भी\n*दुआ* छिपी होती है।", "p": "a father's hand resting on his son's shoulder, sunset"},
-    {"t": "भाई से लड़ाई हो सकती है,\nपर *दूरी* नहीं\nहोनी चाहिए।", "p": "two boys cycling together on a village road at golden hour"},
-    {"t": "बुज़ुर्गों के पास बैठिए,\n*तजुर्बा मुफ़्त*\nमिलता है।", "p": "an old man and a young man talking on a park bench, autumn"},
-    {"t": "जिसने माँ-बाप को रुलाया,\nउसे *दुनिया की कोई ख़ुशी*\nहँसा नहीं सकती।", "p": "an elderly mother looking out of a window with teary eyes, soft light"},
-    {"t": "पिता बरगद की तरह होते हैं,\n*छाँव* देते हैं,\nशिकायत नहीं करते।", "p": "a giant banyan tree giving shade in an Indian village"},
-    {"t": "घर वो नहीं जहाँ दीवारें हों,\nघर वो है जहाँ *अपने* हों।", "p": "a house with warm glowing windows at evening"},
-    {"t": "माँ के लिए बच्चा\n*कभी बड़ा* नहीं होता।", "p": "an Indian mother adjusting her grown-up son's collar, warm light"},
-    {"t": "बहन की दुआओं में\n*भाई की सलामती*\nसबसे पहले होती है।", "p": "a young woman praying with a diya, soft warm light"},
-    {"t": "जिस दिन माँ-बाप के\n*चेहरे पर मुस्कान* लाए,\nसमझो वही दिन सफल रहा।", "p": "an elderly Indian couple smiling together in sunlight"},
-    {"t": "रिश्ते खून से नहीं,\n*निभाने* से बनते हैं।", "p": "many hands placed together on a wooden table"},
-    {"t": "माँ के बिना घर\n*मकान* बनकर रह जाता है।", "p": "an empty old kitchen with a cold stove in dim light"},
-    {"t": "पिता की उँगली पकड़कर चलना सीखा,\nअब *उनका सहारा* बनने\nकी बारी है।", "p": "a son holding his elderly father's hand while walking on a path"},
-    {"t": "परिवार के साथ खाई सूखी रोटी भी\n*दावत* से बढ़कर होती है।", "p": "an Indian family eating together on the floor of a village home"}
-  ],
-  "shayari": [
-    {"t": "ख़ामोशी भी बहुत कुछ कहती है,\nबस सुनने वाला\n*अपना* होना चाहिए।", "p": "a girl sitting alone by a rainy window at dusk"},
-    {"t": "कुछ लोग ज़िंदगी में ऐसे आए,\nरहे तो कम,\nपर *सिखा बहुत* गए।", "p": "footprints on a beach being washed away by waves at sunset"},
-    {"t": "मुस्कान ओढ़ ली है हमने,\nवरना *दर्द भी* कम नहीं।", "p": "half of a man's face in shadow, cinematic moody light"},
-    {"t": "जिनसे उम्मीद थी सबसे ज़्यादा,\n*चोट* भी वहीं से मिली।", "p": "a cracked mirror reflecting a sunset"},
-    {"t": "वो पूछते हैं कैसे हो,\nहम कहते हैं *ठीक हैं*—\nयही सबसे बड़ा झूठ है।", "p": "a man sitting alone on stairs at night under a streetlight"},
-    {"t": "यादें भी अजीब होती हैं,\n*बिन बुलाए*\nचली आती हैं।", "p": "old photographs scattered on a table beside a cup of tea"},
-    {"t": "हमने चाहा था साथ उम्र भर का,\nउन्होंने बस *वक़्त काट* लिया।", "p": "an empty swing in a park at dusk"},
-    {"t": "टूटकर भी मुस्कुराना\n*हर किसी के बस*\nकी बात नहीं।", "p": "a flower growing through cracked concrete"},
-    {"t": "अब शिकायत नहीं करते किसी से,\n*उम्मीद* ही छोड़ दी है।", "p": "a lonely boat tied at the shore on a misty morning"},
-    {"t": "कुछ रिश्ते ख़त्म नहीं होते,\nबस *ख़ामोश* हो जाते हैं।", "p": "two chairs facing away from each other on a rainy porch"},
-    {"t": "भीड़ में रहकर भी\n*तन्हा* रहना आ गया है।", "p": "a person standing still in a blurred crowd at night"},
-    {"t": "दिल के ज़ख़्म दिखते नहीं,\nइसलिए लोग *मरहम* भी\nनहीं लगाते।", "p": "a wilted rose on a wooden table under window light"},
-    {"t": "वक़्त ने सिखा दिया—\nहर कोई *अपना*\nनहीं होता।", "p": "a clock on the wall of a dim empty room"},
-    {"t": "बारिश में रो लेते हैं,\nताकि कोई *आँसू*\nन पहचाने।", "p": "a man walking in the rain at night under city lights"},
-    {"t": "जो गया उसे जाने दो,\n*रुकने वाले*\nकभी जाते नहीं।", "p": "an open door with light and a person walking away"},
-    {"t": "उनकी यादों का शहर\n*आज भी* आबाद है दिल में।", "p": "city lights at night seen from a hilltop"},
-    {"t": "कभी-कभी सबसे गहरी बातें\n*अनकही* रह जाती हैं।", "p": "an unsent letter on a desk beside a candle"},
-    {"t": "जिसके लिए सब छोड़ा,\nउसने *हमें ही* छोड़ दिया।", "p": "an empty railway platform at night"},
-    {"t": "दर्द भी एक दिन\n*मुस्कुराना* सिखा देता है।", "p": "sunlight breaking through dark clouds over a lonely tree"},
-    {"t": "चाँद से कहा हाल अपना,\nवो भी *चुपचाप*\nसुनता रहा।", "p": "a man on a rooftop looking at the full moon"},
-    {"t": "रिश्तों में दरार\n*एक दिन* में नहीं आती।", "p": "cracked dry earth with a small green plant"},
-    {"t": "हम वहीं खड़े हैं आज भी,\nबस *तुम* नहीं हो।", "p": "a single bench under a streetlight in fog"},
-    {"t": "सबके लिए वक़्त था हमारे पास,\nपर *हमारे लिए*\nकिसी के पास नहीं।", "p": "a person waiting alone at a bus stop on a rainy night"},
-    {"t": "ख़्वाब टूटे तो आवाज़ नहीं हुई,\nपर *दिल ने* सब सुन लिया।", "p": "a broken glass jar of fairy lights on the floor"},
-    {"t": "जो दिल से निभाते हैं,\nअक्सर वही *अकेले*\nरह जाते हैं।", "p": "a lone lantern on a wooden table in a dark room"}
-  ],
-  "night": [
-    {"t": "दिन की सारी थकान\nभगवान के चरणों में रखकर सोइए,\n*कल नई ताक़त* मिलेगी।", "p": "a diya glowing in a dark temple at night under a starry sky"},
-    {"t": "सोने से पहले\nजिसे माफ़ करना है, कर दीजिए—\n*नींद सुकून* की आएगी।", "p": "a moonlit lake with lotus flowers at night"},
-    {"t": "चाँद की ठंडक और ईश्वर की कृपा\nआपकी रात को *शांत* करे।", "p": "full moon over a temple silhouette, calm river reflection"},
-    {"t": "आज जो नहीं हुआ,\nउसकी चिंता छोड़िए—\n*ऊपरवाला* कल सँभाल लेगा।", "p": "a starry night sky over quiet Indian village houses"},
-    {"t": "महादेव का नाम लेकर सोइए,\n*डर* पास नहीं आता।", "p": "snowy Mount Kailash under moonlight and stars"},
-    {"t": "शुक्रिया कहिए उस दिन का\nजो *सही-सलामत* बीत गया।", "p": "a person sitting by a window at night with a candle and the moon outside"},
-    {"t": "रात का अँधेरा भी\nतारों को *चमकने का मौका*\nदेता है।", "p": "milky way over dark mountains with a tiny glowing lantern"},
-    {"t": "कान्हा की लोरी जैसी\n*मीठी नींद* आए आपको।", "p": "a peacock feather and wooden flute on a pillow in moonlight through a window"},
-    {"t": "जो दिन में हार गए,\nवो रात में फिर से\n*हिम्मत* जोड़ते हैं।", "p": "a lone lantern on a wooden boat on a calm lake at night"},
-    {"t": "शुभ रात्रि कहने वाले\nअक्सर दिल से *आपकी फ़िक्र*\nकरते हैं।", "p": "two cups of chai on a balcony at night with fairy lights"},
-    {"t": "मन का बोझ उतारिए,\nराम नाम का *सहारा* लीजिए।", "p": "river ghats at night with floating diyas on the water"},
-    {"t": "हर रात एक वादा है\nकि *कल फिर से*\nशुरुआत होगी।", "p": "crescent moon and stars over a sleeping city"},
-    {"t": "माँ की दुआ ओढ़कर सोने वालों को\n*बुरे सपने* नहीं आते।", "p": "a warm lamp-lit bedroom with a mother's silhouette tucking a blanket"},
-    {"t": "ईश्वर से इतना माँगिए—\nजो मिला है उसकी\n*क़दर करना* आ जाए।", "p": "hands holding a glowing diya at night, soft glow"},
-    {"t": "आज की ग़लतियाँ\nकल की *सीख* बन जाएँ,\nयही दुआ है।", "p": "an open diary and pen beside a candle at night"},
-    {"t": "सुकून बाहर नहीं मिलता,\nमन के *मंदिर* में मिलता है।", "p": "a small temple lit with lamps in a forest at night with fireflies"},
-    {"t": "चिंता को तकिये के नीचे नहीं,\n*भगवान के हवाले* रखिए।", "p": "moonlight on a bed with prayer beads on the pillow"},
-    {"t": "रात जितनी गहरी हो,\n*सुबह उतनी* ही सुंदर\nहोती है।", "p": "deep blue night sky turning to dawn at the horizon over hills"},
-    {"t": "हनुमान जी की कृपा से\nआपकी रात *निडर और शांत* हो।", "p": "a saffron flag on a temple dome under the full moon"},
-    {"t": "आज किसी का दिल दुखाया हो,\nतो सोने से पहले\n*माफ़ी माँग* लीजिए।", "p": "a person looking at rain on a window at night, warm lamp"},
-    {"t": "तारों से कहिए—\nकल फिर मिलेंगे\n*नई उम्मीदों* के साथ।", "p": "a child's silhouette pointing at the stars from a rooftop"},
-    {"t": "भगवान के घर देर है, अँधेर नहीं—\n*भरोसा* रखकर सोइए।", "p": "a temple lamp glowing in the rain at night"},
-    {"t": "दिन भर की भागदौड़ के बाद\nपरिवार के साथ बिताया पल\n*सबसे बड़ा सुकून* है।", "p": "family silhouettes on a terrace at night under the moon"},
-    {"t": "गंगा आरती की लौ जैसी\n*रोशन* रहे आपकी ज़िंदगी।", "p": "Ganga aarti flames at night on the Varanasi ghats"},
-    {"t": "आँखें बंद करके कहिए—\n\"जो होगा, *अच्छा होगा*।\"", "p": "a calm moonlit sea with gentle waves"}
-  ]
+ "morning": [
+  {
+   "t": "सुबह की पहली किरण के साथ\nईश्वर का नाम लीजिए,\n*पूरा दिन* अपने आप सँवर जाएगा।",
+   "p": "brass diya glowing on ancient temple steps at sunrise, marigold petals, golden mist"
+  },
+  {
+   "t": "जो सब कुछ भगवान पर छोड़ देते हैं,\nउनकी चिंता *भगवान ख़ुद* करते हैं।",
+   "p": "pink lotus flower floating on a calm river at dawn, soft sun rays through mist"
+  },
+  {
+   "t": "हर सुबह एक नया मौका है,\nईश्वर का *शुक्रिया* करके\nदिन की शुरुआत कीजिए।",
+   "p": "silhouette of a person with folded hands facing the sunrise over misty mountains"
+  },
+  {
+   "t": "मंदिर की घंटी की तरह\nमन को भी रोज़ *जगाना* पड़ता है।",
+   "p": "brass temple bells hanging in a stone temple, morning light, incense smoke"
+  },
+  {
+   "t": "कान्हा की बाँसुरी जैसी\nमीठी हो आपकी *आज की सुबह*।",
+   "p": "wooden flute and a peacock feather on yellow silk cloth, morning sunlight, marigold flowers"
+  },
+  {
+   "t": "महादेव का नाम लेकर निकलिए,\n*रास्ते* ख़ुद आसान हो जाते हैं।",
+   "p": "trishul and damru silhouette on a Himalayan peak at sunrise, sea of clouds"
+  },
+  {
+   "t": "माँ के आशीर्वाद और ईश्वर की कृपा से\nबड़ा कोई *ख़ज़ाना* नहीं।",
+   "p": "an elderly woman's hands holding a brass pooja thali with a lit diya and flowers, warm light"
+  },
+  {
+   "t": "बजरंगबली की कृपा से\nआज का दिन *हिम्मत* से भरा रहे।",
+   "p": "saffron flag waving on a hilltop temple at sunrise, orange sky, birds"
+  },
+  {
+   "t": "श्री राम का नाम\nहर मुश्किल का *सबसे सरल* हल है।",
+   "p": "golden sunrise over river ghats with a grand temple, bow and arrow silhouette in the sky"
+  },
+  {
+   "t": "गणपति बप्पा हर विघ्न हरें,\nआपका दिन *शुभ और मंगलमय* हो।",
+   "p": "modak sweets, marigold garland and a brass diya on a red cloth, festive morning light"
+  },
+  {
+   "t": "प्रार्थना शब्दों से नहीं,\n*सच्चे मन* से होती है।",
+   "p": "folded hands holding a rudraksha mala, soft morning sunlight, blurred temple background"
+  },
+  {
+   "t": "सूरज रोज़ सिखाता है—\nरात कितनी भी अँधेरी हो,\n*सुबह ज़रूर* आती है।",
+   "p": "sun rising over the Ganga river ghats of Varanasi, wooden boats, golden water"
+  },
+  {
+   "t": "तुलसी के आँगन वाली सुबह\nघर में *सुकून* ले आती है।",
+   "p": "tulsi plant in an Indian courtyard with a small diya and rangoli, early morning light"
+  },
+  {
+   "t": "जिसने ईश्वर पर भरोसा रखा,\nउसने कभी *अकेलापन* नहीं जाना।",
+   "p": "a lone traveler walking toward a small temple on a hill at sunrise"
+  },
+  {
+   "t": "आज की सुबह कहती है—\nबीती बातें छोड़िए,\n*नई शुरुआत* कीजिए।",
+   "p": "dewdrops on a fresh green leaf with warm sunrise bokeh"
+  },
+  {
+   "t": "मुस्कुराकर दिन शुरू कीजिए,\nदेखकर *भगवान भी* मुस्कुराते हैं।",
+   "p": "sunflower field at sunrise, warm golden light, small temple far away"
+  },
+  {
+   "t": "शिव की शांति, कृष्ण का प्रेम\nऔर राम की मर्यादा—\nयही है *जीवन का सार*।",
+   "p": "om symbol carved on an ancient stone glowing in morning light beside a river"
+  },
+  {
+   "t": "शंख की ध्वनि की तरह\nआपका दिन *पवित्र* हो।",
+   "p": "conch shell on red silk with flowers and a brass diya, morning sunlight"
+  },
+  {
+   "t": "ईश्वर देता है तो\n*सही समय* पर देता है,\nबस धैर्य रखिए।",
+   "p": "an hourglass beside a glowing diya on a temple floor, golden morning light"
+  },
+  {
+   "t": "सुबह का पहला विचार अच्छा हो,\nतो *पूरा दिन* अच्छा बीतता है।",
+   "p": "a cup of masala chai on a window sill with sunrise and marigold flowers"
+  },
+  {
+   "t": "कृपा उसी पर बरसती है\nजो *दूसरों का भला* सोचता है।",
+   "p": "flower petals falling over a temple courtyard at sunrise, warm light"
+  },
+  {
+   "t": "आँखें खुलते ही\n\"धन्यवाद भगवान\" कहना\n*सबसे सुंदर* प्रार्थना है।",
+   "p": "sunlight through a window onto a small home prayer altar with a diya and flowers"
+  },
+  {
+   "t": "माँ दुर्गा की शक्ति\nआपके हर कदम में *साहस* भरे।",
+   "p": "red chunari, a trident and lotus flowers in morning light at a temple"
+  },
+  {
+   "t": "जीवन की हर सुबह\nईश्वर का दिया *तोहफ़ा* है।",
+   "p": "golden sunrise over a misty valley with a small temple on a hill"
+  },
+  {
+   "t": "श्रद्धा रखिए, सब्र रखिए,\n*बाकी सब* वो सँभाल लेगा।",
+   "p": "white temple with oil lamps at dawn, peaceful courtyard, doves"
+  }
+ ],
+ "motivation": [
+  {
+   "t": "रास्ते मुश्किल हैं तो क्या हुआ,\nक़दम तो तुम्हारे अपने हैं।\nचलते रहो, *मंज़िल ख़ुद*\nपता पूछेगी।",
+   "p": "a lone hiker on a mountain trail at sunrise, dramatic clouds"
+  },
+  {
+   "t": "गिरना हार नहीं है,\n*उठने से इनकार* करना\nहार है।",
+   "p": "an athlete getting up from the running track at dawn, dramatic light"
+  },
+  {
+   "t": "जो लोग आज हँसते हैं,\nकल वही *तालियाँ* बजाएँगे।",
+   "p": "a young man standing alone on a theater stage under a spotlight, empty seats"
+  },
+  {
+   "t": "सपने बड़े रखो,\nपर *मेहनत* उनसे भी बड़ी।",
+   "p": "a student studying late at night under a desk lamp, city lights through the window"
+  },
+  {
+   "t": "वक़्त सबका आता है,\nबस *तैयारी* अधूरी\nनहीं होनी चाहिए।",
+   "p": "an archer drawing a bow in an open field at sunrise"
+  },
+  {
+   "t": "आराम की आदत\n*सपनों की सबसे बड़ी*\nदुश्मन है।",
+   "p": "an alarm clock on a bedside table with sunrise through the window"
+  },
+  {
+   "t": "धीरे चलना ग़लत नहीं,\n*रुक जाना* ग़लत है।",
+   "p": "a tortoise walking on a forest path at sunrise, soft focus"
+  },
+  {
+   "t": "अपनी तुलना किसी और से नहीं,\n*कल वाले ख़ुद* से करो।",
+   "p": "a person looking at their reflection in still lake water at dawn"
+  },
+  {
+   "t": "हालात चाहे जैसे हों,\n*हौसला* हमेशा बड़ा रखो।",
+   "p": "a small boat in a stormy sea heading toward a glowing lighthouse"
+  },
+  {
+   "t": "जिस दिन डर से आगे निकल गए,\nउस दिन *जीत* पक्की है।",
+   "p": "a person leaping across a cliff gap at sunset, epic sky"
+  },
+  {
+   "t": "मेहनत की आग में तपकर ही\n*सोना* चमकता है।",
+   "p": "a blacksmith forge with flying sparks and glowing metal, dark workshop"
+  },
+  {
+   "t": "लोग क्या कहेंगे—\nये सोचते-सोचते\n*कई सपने* मर जाते हैं।",
+   "p": "crowd silhouettes and one person walking in the opposite direction toward light"
+  },
+  {
+   "t": "छोटी शुरुआत से मत शर्माओ,\n*हर बड़ा पेड़* कभी बीज था।",
+   "p": "a small sapling growing from dark soil in a ray of sunlight"
+  },
+  {
+   "t": "थक जाओ तो आराम कर लो,\nपर *हार मत* मानो।",
+   "p": "a marathon runner resting hands on knees on an empty road at sunrise"
+  },
+  {
+   "t": "आज की मेहनत\nकल की *पहचान* बनती है।",
+   "p": "silhouette of a worker on a rising building at sunrise"
+  },
+  {
+   "t": "मुश्किलें इसलिए आती हैं\nताकि पता चले—\n*तुम कितने मज़बूत* हो।",
+   "p": "a lone tree standing strong in a storm, lightning in the distance"
+  },
+  {
+   "t": "मौके दरवाज़ा नहीं खटखटाते,\n*दरवाज़ा ख़ुद* बनाना पड़ता है।",
+   "p": "a person opening a glowing door in a dark room, light pouring in"
+  },
+  {
+   "t": "ख़ामोशी से मेहनत करो,\n*कामयाबी शोर* मचा देगी।",
+   "p": "a quiet desk with books and a lamp at dawn, city skyline outside"
+  },
+  {
+   "t": "जो ख़ुद पर भरोसा करता है,\nउसे *क़िस्मत* का\nइंतज़ार नहीं रहता।",
+   "p": "a climber reaching a mountain summit with a flag, golden hour"
+  },
+  {
+   "t": "हर \"ना\" के बाद\nएक *\"हाँ\"* तुम्हारा\nइंतज़ार कर रही है।",
+   "p": "a long corridor of closed doors with one door open and glowing"
+  },
+  {
+   "t": "अँधेरा कितना भी हो,\nरोशनी के लिए *एक दीया*\nकाफ़ी है।",
+   "p": "a single diya glowing in a dark room, warm light"
+  },
+  {
+   "t": "सीढ़ियाँ एक-एक करके चढ़ो,\n*छलाँग* अक्सर गिराती है।",
+   "p": "a long stone staircase up a hill toward a temple at sunrise"
+  },
+  {
+   "t": "आज मुश्किल है,\nकल *आसान* होगा—\nबस आज हार मत मानना।",
+   "p": "sunrise after rain with a rainbow over green fields"
+  },
+  {
+   "t": "दूसरों के रास्ते पर नहीं,\n*अपने रास्ते* पर चलो।",
+   "p": "a fork in a forest path with sunlight falling on one way"
+  },
+  {
+   "t": "सपनों की कोई उम्र नहीं होती,\n*शुरुआत* आज से करो।",
+   "p": "an elderly man painting on a canvas by a sunny window"
+  }
+ ],
+ "lesson": [
+  {
+   "t": "हर किसी को\nअपनी कहानी मत सुनाओ,\nकुछ लोग सुनते सिर्फ़\n*तमाशा देखने* के लिए हैं।",
+   "p": "a lone man sitting on a bench while a blurred crowd passes by, evening"
+  },
+  {
+   "t": "वक़्त और लोग\nदोनों *बदलते* हैं,\nबस पहचानना आना चाहिए।",
+   "p": "an old clock tower with falling autumn leaves, warm evening light"
+  },
+  {
+   "t": "जो आपकी ख़ामोशी नहीं समझते,\nवो आपके *शब्द* भी\nनहीं समझेंगे।",
+   "p": "two people sitting at opposite ends of a bench on a rainy evening"
+  },
+  {
+   "t": "पैसा सब कुछ नहीं,\nपर *पैसे की क़दर*\nबहुत कुछ सिखा देती है।",
+   "p": "a glass jar of coins with a small plant growing from it, warm light"
+  },
+  {
+   "t": "ग़ुस्से में लिया फ़ैसला\nअक्सर *पछतावा* बनकर\nलौटता है।",
+   "p": "a shattered glass on a wooden table in dim moody light"
+  },
+  {
+   "t": "ज़िंदगी में सबसे महँगी चीज़\n*सुकून* है।",
+   "p": "a person sitting peacefully by a calm lake at golden hour"
+  },
+  {
+   "t": "अच्छे लोगों की पहचान\n*बुरे वक़्त* में होती है।",
+   "p": "a hand reaching down to help a person up on a rainy street"
+  },
+  {
+   "t": "जो बीत गया उसे पकड़कर\nमत बैठो, *आगे बढ़ना*\nही ज़िंदगी है।",
+   "p": "a train leaving a station while a person walks forward on the platform"
+  },
+  {
+   "t": "सबको ख़ुश रखने के चक्कर में\n*ख़ुद को* मत भूलो।",
+   "p": "a person looking into a mirror in soft window light"
+  },
+  {
+   "t": "कम बोलना कमज़ोरी नहीं,\n*समझदारी* है।",
+   "p": "a wise old man sitting quietly under a huge banyan tree"
+  },
+  {
+   "t": "दिखावे की दोस्ती से\n*अकेलापन* बेहतर है।",
+   "p": "a lone tree on a hill at sunset, vast sky"
+  },
+  {
+   "t": "ज़रूरत से ज़्यादा भरोसा\nअक्सर *सबक* बनकर\nलौटता है।",
+   "p": "a torn paper boat drifting on dark water"
+  },
+  {
+   "t": "ज़िंदगी आसान नहीं होती,\n*उसे आसान बनाना*\nपड़ता है।",
+   "p": "a potter shaping clay on a wheel, warm workshop light"
+  },
+  {
+   "t": "जो वक़्त की क़दर नहीं करता,\n*वक़्त उसकी* क़दर\nनहीं करता।",
+   "p": "sand slipping through an open hand in golden light"
+  },
+  {
+   "t": "तारीफ़ से ज़्यादा\n*आलोचना* इंसान को\nबनाती है।",
+   "p": "a sculptor chiseling a stone statue, dust in light beams"
+  },
+  {
+   "t": "रिश्ते निभाने से चलते हैं,\n*गिनाने* से नहीं।",
+   "p": "two hands holding cups of chai together, warm cozy light"
+  },
+  {
+   "t": "सीखना कभी बंद मत करो,\nक्योंकि *ज़िंदगी पढ़ाना*\nबंद नहीं करती।",
+   "p": "open old books on a wooden table in morning sunlight"
+  },
+  {
+   "t": "हर मुस्कुराता चेहरा\n*ख़ुश* हो, ज़रूरी नहीं।",
+   "p": "a person smiling faintly behind a rain-streaked window"
+  },
+  {
+   "t": "लोगों की बातों से नहीं,\n*अपने कर्मों* से\nपहचान बनाओ।",
+   "p": "footprints on sand leading toward the sunrise"
+  },
+  {
+   "t": "बुरा वक़्त भी गुज़र जाता है,\nबस *इंसान बने* रहना।",
+   "p": "storm clouds passing over a field with sunlight breaking through"
+  },
+  {
+   "t": "जितनी चादर हो,\nउतने ही *पैर फैलाओ*।",
+   "p": "a simple village home lit by a lantern at evening"
+  },
+  {
+   "t": "सही वक़्त का इंतज़ार मत करो,\n*वक़्त को सही* बनाओ।",
+   "p": "an antique pocket watch lying on an old map"
+  },
+  {
+   "t": "मीठा बोलना मुफ़्त है,\nफिर भी लोग इसमें\n*कंजूसी* करते हैं।",
+   "p": "people chatting warmly at a roadside tea stall at dusk"
+  },
+  {
+   "t": "दूसरों की ग़लती माफ़ करो,\nपर *अपनी ग़लती*\nदोबारा मत करो।",
+   "p": "a person walking away along an autumn path with fallen leaves"
+  },
+  {
+   "t": "शांत समंदर ने कभी\n*कुशल नाविक*\nनहीं बनाया।",
+   "p": "a sailor steering a wooden boat through stormy waves"
+  }
+ ],
+ "family": [
+  {
+   "t": "माँ की दुआ और पिता का साया\nजिसके सिर पर है,\nवो दुनिया का\n*सबसे अमीर* इंसान है।",
+   "p": "silhouettes of a mother and father holding a child's hands at sunset, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "माँ ने कभी अपनी थकान नहीं गिनी,\nऔर *हम कभी* गिनती\nसीख नहीं पाए।",
+   "p": "an Indian mother cooking in a kitchen at dawn, warm light, steam, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "पिता की ख़ामोशी में\n*सबसे ज़्यादा फ़िक्र*\nछिपी होती है।",
+   "p": "an Indian father's silhouette looking out of a window at night, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "भाई वो दोस्त है\nजो *बिना कहे*\nसाथ खड़ा रहता है।",
+   "p": "two brothers sitting together on a rooftop at sunset, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "बहन की राखी सिर्फ़ धागा नहीं,\n*भरोसे का बंधन* है।",
+   "p": "close-up of a rakhi being tied on a wrist, warm festive light, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "माँ-बाप को वक़्त दीजिए,\nक्योंकि *उनके पास वक़्त*\nकम है।",
+   "p": "an elderly Indian couple sitting on a porch with one empty chair, evening, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "जिस घर में बड़ों की *इज़्ज़त* होती है,\nवहाँ बरकत अपने आप आती है।",
+   "p": "an Indian joint family having dinner together under warm lamp light, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "पिता के जूते पहनकर पता चला,\n*रास्ते कितने* कठिन थे।",
+   "p": "old worn leather shoes beside a wooden door in morning light, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "माँ की गोद—\nदुनिया का *इकलौता कोना*\nजहाँ हर दर्द भूल जाता है।",
+   "p": "a child sleeping in a mother's lap, soft lamp light, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "दादा-दादी की कहानियाँ\n*संस्कारों की*\nपहली पाठशाला हैं।",
+   "p": "a grandfather telling stories to children under a starry sky with a lantern, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "बहन घर की *रौनक* होती है,\nउसकी हँसी सँभालकर रखिए।",
+   "p": "a young Indian girl laughing in a courtyard with marigold flowers, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "पैसा कमाने निकले थे,\nपर *माँ के हाथ का खाना*\nकहीं नहीं मिला।",
+   "p": "a home-cooked thali with roti and dal on a wooden table, steam rising, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "माँ-बाप की डाँट में भी\n*दुआ* छिपी होती है।",
+   "p": "a father's hand resting on his son's shoulder, sunset, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "भाई से लड़ाई हो सकती है,\nपर *दूरी* नहीं\nहोनी चाहिए।",
+   "p": "two boys cycling together on a village road at golden hour, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "बुज़ुर्गों के पास बैठिए,\n*तजुर्बा मुफ़्त*\nमिलता है।",
+   "p": "an old man and a young man talking on a park bench, autumn, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "जिसने माँ-बाप को रुलाया,\nउसे *दुनिया की कोई ख़ुशी*\nहँसा नहीं सकती।",
+   "p": "an elderly mother looking out of a window with teary eyes, soft light, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "पिता बरगद की तरह होते हैं,\n*छाँव* देते हैं,\nशिकायत नहीं करते।",
+   "p": "a giant banyan tree giving shade in an Indian village, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "घर वो नहीं जहाँ दीवारें हों,\nघर वो है जहाँ *अपने* हों।",
+   "p": "a house with warm glowing windows at evening, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "माँ के लिए बच्चा\n*कभी बड़ा* नहीं होता।",
+   "p": "an Indian mother adjusting her grown-up son's collar, warm light, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "बहन की दुआओं में\n*भाई की सलामती*\nसबसे पहले होती है।",
+   "p": "a young woman praying with a diya, soft warm light, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "जिस दिन माँ-बाप के\n*चेहरे पर मुस्कान* लाए,\nसमझो वही दिन सफल रहा।",
+   "p": "an elderly Indian couple smiling together in sunlight, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "रिश्ते खून से नहीं,\n*निभाने* से बनते हैं।",
+   "p": "many hands placed together on a wooden table, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "माँ के बिना घर\n*मकान* बनकर रह जाता है।",
+   "p": "an empty old kitchen with a cold stove in dim light, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "पिता की उँगली पकड़कर चलना सीखा,\nअब *उनका सहारा* बनने\nकी बारी है।",
+   "p": "a son holding his elderly father's hand while walking on a path, wholesome Indian family moment, parents and children, not romantic"
+  },
+  {
+   "t": "परिवार के साथ खाई सूखी रोटी भी\n*दावत* से बढ़कर होती है।",
+   "p": "an Indian family eating together on the floor of a village home, wholesome Indian family moment, parents and children, not romantic"
+  }
+ ],
+ "shayari": [
+  {
+   "t": "ख़ामोशी भी बहुत कुछ कहती है,\nबस सुनने वाला\n*अपना* होना चाहिए।",
+   "p": "a girl sitting alone by a rainy window at dusk"
+  },
+  {
+   "t": "कुछ लोग ज़िंदगी में ऐसे आए,\nरहे तो कम,\nपर *सिखा बहुत* गए।",
+   "p": "footprints on a beach being washed away by waves at sunset"
+  },
+  {
+   "t": "मुस्कान ओढ़ ली है हमने,\nवरना *दर्द भी* कम नहीं।",
+   "p": "half of a man's face in shadow, cinematic moody light"
+  },
+  {
+   "t": "जिनसे उम्मीद थी सबसे ज़्यादा,\n*चोट* भी वहीं से मिली।",
+   "p": "a cracked mirror reflecting a sunset"
+  },
+  {
+   "t": "वो पूछते हैं कैसे हो,\nहम कहते हैं *ठीक हैं*—\nयही सबसे बड़ा झूठ है।",
+   "p": "a man sitting alone on stairs at night under a streetlight"
+  },
+  {
+   "t": "यादें भी अजीब होती हैं,\n*बिन बुलाए*\nचली आती हैं।",
+   "p": "old photographs scattered on a table beside a cup of tea"
+  },
+  {
+   "t": "हमने चाहा था साथ उम्र भर का,\nउन्होंने बस *वक़्त काट* लिया।",
+   "p": "an empty swing in a park at dusk"
+  },
+  {
+   "t": "टूटकर भी मुस्कुराना\n*हर किसी के बस*\nकी बात नहीं।",
+   "p": "a flower growing through cracked concrete"
+  },
+  {
+   "t": "अब शिकायत नहीं करते किसी से,\n*उम्मीद* ही छोड़ दी है।",
+   "p": "a lonely boat tied at the shore on a misty morning"
+  },
+  {
+   "t": "कुछ रिश्ते ख़त्म नहीं होते,\nबस *ख़ामोश* हो जाते हैं।",
+   "p": "two chairs facing away from each other on a rainy porch"
+  },
+  {
+   "t": "भीड़ में रहकर भी\n*तन्हा* रहना आ गया है।",
+   "p": "a person standing still in a blurred crowd at night"
+  },
+  {
+   "t": "दिल के ज़ख़्म दिखते नहीं,\nइसलिए लोग *मरहम* भी\nनहीं लगाते।",
+   "p": "a wilted rose on a wooden table under window light"
+  },
+  {
+   "t": "वक़्त ने सिखा दिया—\nहर कोई *अपना*\nनहीं होता।",
+   "p": "a clock on the wall of a dim empty room"
+  },
+  {
+   "t": "बारिश में रो लेते हैं,\nताकि कोई *आँसू*\nन पहचाने।",
+   "p": "a man walking in the rain at night under city lights"
+  },
+  {
+   "t": "जो गया उसे जाने दो,\n*रुकने वाले*\nकभी जाते नहीं।",
+   "p": "an open door with light and a person walking away"
+  },
+  {
+   "t": "उनकी यादों का शहर\n*आज भी* आबाद है दिल में।",
+   "p": "city lights at night seen from a hilltop"
+  },
+  {
+   "t": "कभी-कभी सबसे गहरी बातें\n*अनकही* रह जाती हैं।",
+   "p": "an unsent letter on a desk beside a candle"
+  },
+  {
+   "t": "जिसके लिए सब छोड़ा,\nउसने *हमें ही* छोड़ दिया।",
+   "p": "an empty railway platform at night"
+  },
+  {
+   "t": "दर्द भी एक दिन\n*मुस्कुराना* सिखा देता है।",
+   "p": "sunlight breaking through dark clouds over a lonely tree"
+  },
+  {
+   "t": "चाँद से कहा हाल अपना,\nवो भी *चुपचाप*\nसुनता रहा।",
+   "p": "a man on a rooftop looking at the full moon"
+  },
+  {
+   "t": "रिश्तों में दरार\n*एक दिन* में नहीं आती।",
+   "p": "cracked dry earth with a small green plant"
+  },
+  {
+   "t": "हम वहीं खड़े हैं आज भी,\nबस *तुम* नहीं हो।",
+   "p": "a single bench under a streetlight in fog"
+  },
+  {
+   "t": "सबके लिए वक़्त था हमारे पास,\nपर *हमारे लिए*\nकिसी के पास नहीं।",
+   "p": "a person waiting alone at a bus stop on a rainy night"
+  },
+  {
+   "t": "ख़्वाब टूटे तो आवाज़ नहीं हुई,\nपर *दिल ने* सब सुन लिया।",
+   "p": "a broken glass jar of fairy lights on the floor"
+  },
+  {
+   "t": "जो दिल से निभाते हैं,\nअक्सर वही *अकेले*\nरह जाते हैं।",
+   "p": "a lone lantern on a wooden table in a dark room"
+  }
+ ],
+ "night": [
+  {
+   "t": "दिन की सारी थकान\nभगवान के चरणों में रखकर सोइए,\n*कल नई ताक़त* मिलेगी।",
+   "p": "a diya glowing in a dark temple at night under a starry sky"
+  },
+  {
+   "t": "सोने से पहले\nजिसे माफ़ करना है, कर दीजिए—\n*नींद सुकून* की आएगी।",
+   "p": "a moonlit lake with lotus flowers at night"
+  },
+  {
+   "t": "चाँद की ठंडक और ईश्वर की कृपा\nआपकी रात को *शांत* करे।",
+   "p": "full moon over a temple silhouette, calm river reflection"
+  },
+  {
+   "t": "आज जो नहीं हुआ,\nउसकी चिंता छोड़िए—\n*ऊपरवाला* कल सँभाल लेगा।",
+   "p": "a starry night sky over quiet Indian village houses"
+  },
+  {
+   "t": "महादेव का नाम लेकर सोइए,\n*डर* पास नहीं आता।",
+   "p": "snowy Mount Kailash under moonlight and stars"
+  },
+  {
+   "t": "शुक्रिया कहिए उस दिन का\nजो *सही-सलामत* बीत गया।",
+   "p": "a person sitting by a window at night with a candle and the moon outside"
+  },
+  {
+   "t": "रात का अँधेरा भी\nतारों को *चमकने का मौका*\nदेता है।",
+   "p": "milky way over dark mountains with a tiny glowing lantern"
+  },
+  {
+   "t": "कान्हा की लोरी जैसी\n*मीठी नींद* आए आपको।",
+   "p": "a peacock feather and wooden flute on a pillow in moonlight through a window"
+  },
+  {
+   "t": "जो दिन में हार गए,\nवो रात में फिर से\n*हिम्मत* जोड़ते हैं।",
+   "p": "a lone lantern on a wooden boat on a calm lake at night"
+  },
+  {
+   "t": "शुभ रात्रि कहने वाले\nअक्सर दिल से *आपकी फ़िक्र*\nकरते हैं।",
+   "p": "two cups of chai on a balcony at night with fairy lights"
+  },
+  {
+   "t": "मन का बोझ उतारिए,\nराम नाम का *सहारा* लीजिए।",
+   "p": "river ghats at night with floating diyas on the water"
+  },
+  {
+   "t": "हर रात एक वादा है\nकि *कल फिर से*\nशुरुआत होगी।",
+   "p": "crescent moon and stars over a sleeping city"
+  },
+  {
+   "t": "माँ की दुआ ओढ़कर सोने वालों को\n*बुरे सपने* नहीं आते।",
+   "p": "a warm lamp-lit bedroom with a mother's silhouette tucking a blanket"
+  },
+  {
+   "t": "ईश्वर से इतना माँगिए—\nजो मिला है उसकी\n*क़दर करना* आ जाए।",
+   "p": "hands holding a glowing diya at night, soft glow"
+  },
+  {
+   "t": "आज की ग़लतियाँ\nकल की *सीख* बन जाएँ,\nयही दुआ है।",
+   "p": "an open diary and pen beside a candle at night"
+  },
+  {
+   "t": "सुकून बाहर नहीं मिलता,\nमन के *मंदिर* में मिलता है।",
+   "p": "a small temple lit with lamps in a forest at night with fireflies"
+  },
+  {
+   "t": "चिंता को तकिये के नीचे नहीं,\n*भगवान के हवाले* रखिए।",
+   "p": "moonlight on a bed with prayer beads on the pillow"
+  },
+  {
+   "t": "रात जितनी गहरी हो,\n*सुबह उतनी* ही सुंदर\nहोती है।",
+   "p": "deep blue night sky turning to dawn at the horizon over hills"
+  },
+  {
+   "t": "हनुमान जी की कृपा से\nआपकी रात *निडर और शांत* हो।",
+   "p": "a saffron flag on a temple dome under the full moon"
+  },
+  {
+   "t": "आज किसी का दिल दुखाया हो,\nतो सोने से पहले\n*माफ़ी माँग* लीजिए।",
+   "p": "a person looking at rain on a window at night, warm lamp"
+  },
+  {
+   "t": "तारों से कहिए—\nकल फिर मिलेंगे\n*नई उम्मीदों* के साथ।",
+   "p": "a child's silhouette pointing at the stars from a rooftop"
+  },
+  {
+   "t": "भगवान के घर देर है, अँधेर नहीं—\n*भरोसा* रखकर सोइए।",
+   "p": "a temple lamp glowing in the rain at night"
+  },
+  {
+   "t": "दिन भर की भागदौड़ के बाद\nपरिवार के साथ बिताया पल\n*सबसे बड़ा सुकून* है।",
+   "p": "family silhouettes on a terrace at night under the moon"
+  },
+  {
+   "t": "गंगा आरती की लौ जैसी\n*रोशन* रहे आपकी ज़िंदगी।",
+   "p": "Ganga aarti flames at night on the Varanasi ghats"
+  },
+  {
+   "t": "आँखें बंद करके कहिए—\n\"जो होगा, *अच्छा होगा*।\"",
+   "p": "a calm moonlit sea with gentle waves"
+  }
+ ]
 }
