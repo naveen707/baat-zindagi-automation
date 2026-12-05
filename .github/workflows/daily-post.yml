@@ -1,10 +1,21 @@
 name: Daily Instagram post
 
+# 6 posts a day (IST): 06 सुप्रभात/भक्ति · 09 हौसला · 12 ज़िंदगी का सबक · 15 रिश्ते · 18 शायरी · 21 शुभ रात्रि/भक्ति
 on:
   schedule:
-    - cron: "30 3 * * *"   # 03:30 UTC = 09:00 AM IST, every day
+    - cron: "30 0 * * *"    # 06:00 IST
+    - cron: "30 3 * * *"    # 09:00 IST
+    - cron: "30 6 * * *"    # 12:00 IST
+    - cron: "30 9 * * *"    # 15:00 IST
+    - cron: "30 12 * * *"   # 18:00 IST
+    - cron: "30 15 * * *"   # 21:00 IST
   workflow_dispatch:
     inputs:
+      slot:
+        description: "Which slot to run (auto = nearest to now)"
+        type: choice
+        options: [auto, "06", "09", "12", "15", "18", "21"]
+        default: auto
       mode:
         description: "dry-run = test without posting; publish = post now (needs PUBLISH_ENABLED=true)"
         type: choice
@@ -21,17 +32,15 @@ permissions:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
       META_APP_ID: ${{ vars.META_APP_ID }}
       META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       IG_USER_ID: ${{ vars.IG_USER_ID }}
       EXPECTED_IG_USERNAME: baatzindgiki.official
       GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
-      MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}
-      # Live posting happens only when you set the repo variable PUBLISH_ENABLED=true.
-      # Until then every run (scheduled or manual) is a dry run.
       LIVE: ${{ vars.PUBLISH_ENABLED == 'true' && (github.event_name == 'schedule' || inputs.mode == 'publish') }}
     steps:
       - uses: actions/checkout@v5
@@ -40,21 +49,66 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Hindi text shaping + Pillow
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libraqm0 libfribidi0 libharfbuzz0b > /dev/null
+          pip install -q pillow
+
+      - name: Work out the slot
+        id: slot
+        run: |
+          case "${{ github.event.schedule }}" in
+            "30 0 * * *")  s=06 ;;
+            "30 3 * * *")  s=09 ;;
+            "30 6 * * *")  s=12 ;;
+            "30 9 * * *")  s=15 ;;
+            "30 12 * * *") s=18 ;;
+            "30 15 * * *") s=21 ;;
+            *) s="${{ inputs.slot || 'auto' }}" ;;
+          esac
+          echo "slot=$s" >> "$GITHUB_OUTPUT"
+
+      - name: Design the post
+        id: gen
+        run: |
+          ADV=""; [ "$LIVE" = "true" ] && ADV="--advance"
+          python scripts/autopost.py --slot "${{ steps.slot.outputs.slot }}" --out out $ADV
+
+      - name: Keep a preview of the image (7 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ steps.gen.outputs.slot }}-${{ github.run_id }}
+          path: out/
+          retention-days: 7
+
+      - name: Host the image publicly for Instagram
+        id: host
+        run: |
+          # Each image goes on a throwaway 'media' branch (force-pushed) so the main history stays small.
+          cd out
+          git init -q && git checkout -q -b media
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add post.jpg && git commit -qm "media ${{ github.run_id }}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" media
+          echo "url=https://raw.githubusercontent.com/${{ github.repository }}/$(git rev-parse HEAD)/post.jpg" >> "$GITHUB_OUTPUT"
+
       - name: Publish (or dry run)
         run: |
           if [ "$LIVE" = "true" ]; then
             echo "Mode: LIVE PUBLISH"
-            python scripts/ig_publisher.py post
+            python scripts/ig_publisher.py publish --image-url "${{ steps.host.outputs.url }}" --caption-file out/caption.txt
           else
             echo "Mode: DRY RUN (nothing will be posted)"
-            python scripts/ig_publisher.py post --dry-run
+            python scripts/ig_publisher.py publish --image-url "${{ steps.host.outputs.url }}" --caption-file out/caption.txt --dry-run
           fi
 
-      - name: Record posted item
+      - name: Save rotation position
         if: env.LIVE == 'true'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content/queue.json content/posted.json
-          git diff --cached --quiet || git commit -m "Posted to Instagram $(date -u +%F)"
-          git push
+          git add content/state.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Posted ${{ steps.gen.outputs.category }} ($(TZ=Asia/Kolkata date '+%F %H:%M') IST)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
