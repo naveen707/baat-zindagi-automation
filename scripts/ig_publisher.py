@@ -159,7 +159,7 @@ def cmd_refresh(_):
 # ---------------------------------------------------------------- account guard
 
 def verify_account(token, ig_id):
-    me = graph("GET", ig_id, token, fields="id,username,account_type,media_count")
+    me = graph("GET", ig_id, token, fields="id,username,media_count")
     uname = (me.get("username") or "").lower()
     if uname in BLOCKED_USERNAMES:
         die(f"Token is connected to blocked account @{uname}. Aborting.")
