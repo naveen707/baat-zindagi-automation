@@ -4,9 +4,9 @@ name: Daily Instagram post
 # Each slot has two fallback triggers, 12 and 27 minutes later.
 on:
   schedule:
-    # TEMPORARY SCHEDULE TEST: Dec 6, 13:29 and 13:34 IST
-    - cron: "59 7 6 12 *"
-    - cron: "4 8 6 12 *"
+    # TEMPORARY LIVE TEST: Dec 6, 13:44 and 13:49 IST
+    - cron: "14 8 6 12 *"
+    - cron: "19 8 6 12 *"
     - cron: "30,42,57 0 * * *"
     - cron: "30,42,57 3 * * *"
     - cron: "30,42,57 6 * * *"
@@ -46,7 +46,7 @@ jobs:
       IG_USER_ID: ${{ vars.IG_USER_ID }}
       EXPECTED_IG_USERNAME: baatzindgiki.official
       GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
-      LIVE: ${{ vars.PUBLISH_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch && github.event.schedule != '59 7 6 12 *' && github.event.schedule != '4 8 6 12 *' && (github.event_name == 'schedule' || inputs.mode == 'publish') }}
+      LIVE: ${{ vars.PUBLISH_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch && (github.event_name == 'schedule' || inputs.mode == 'publish') }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -75,11 +75,15 @@ jobs:
           scheduled = os.environ["GITHUB_EVENT_NAME"] == "schedule"
           live = os.environ["LIVE"] == "true"
           day = now.date()
-          if os.environ["EVENT_CRON"] in ("59 7 6 12 *", "4 8 6 12 *"):
-              assert not live, "A scheduler test must not publish"
-              print("Scheduled test trigger received; this run cannot publish")
-              slot = "12" if os.environ["EVENT_CRON"] == "59 7 6 12 *" else "15"
-              fresh = day.isoformat() == "2026-12-06" and now.hour == 13 and now.minute < 55
+          test_slots = {"14 8 6 12 *": ("12", 44), "19 8 6 12 *": ("15", 49)}
+          live_test = scheduled and os.environ["EVENT_CRON"] in test_slots
+          if live_test:
+              slot, minute = test_slots[os.environ["EVENT_CRON"]]
+              expected = datetime(2026, 12, 6, 13, minute, tzinfo=ist)
+              fresh = timedelta(0) <= now - expected <= timedelta(minutes=20)
+              if fresh and not live:
+                  raise SystemExit("Live test requires PUBLISH_ENABLED=true")
+              print(f"Scheduled live test trigger: {slot}")
           elif scheduled:
               slot = cron_to_slot[os.environ["EVENT_CRON"]]
               created = subprocess.check_output([
@@ -101,7 +105,7 @@ jobs:
                   raise ValueError(f"Invalid slot: {slot}")
               fresh = True
 
-          key = f"{day}/{slot}"
+          key = f"{day}/test-{slot}" if live_test else f"{day}/{slot}"
           ledger = Path("content/post-slots.json")
           records = json.loads(ledger.read_text()) if ledger.exists() else {}
           eligible = fresh and (not live or key not in records)
