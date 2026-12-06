@@ -4,6 +4,9 @@ name: Daily Instagram post
 # Each slot has two fallback triggers, 12 and 27 minutes later.
 on:
   schedule:
+    # TEMPORARY SCHEDULE TEST: Dec 6, 13:29 and 13:34 IST
+    - cron: "59 7 6 12 *"
+    - cron: "4 8 6 12 *"
     - cron: "30,42,57 0 * * *"
     - cron: "30,42,57 3 * * *"
     - cron: "30,42,57 6 * * *"
@@ -43,7 +46,7 @@ jobs:
       IG_USER_ID: ${{ vars.IG_USER_ID }}
       EXPECTED_IG_USERNAME: baatzindgiki.official
       GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
-      LIVE: ${{ vars.PUBLISH_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch && (github.event_name == 'schedule' || inputs.mode == 'publish') }}
+      LIVE: ${{ vars.PUBLISH_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch && github.event.schedule != '59 7 6 12 *' && github.event.schedule != '4 8 6 12 *' && (github.event_name == 'schedule' || inputs.mode == 'publish') }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -72,7 +75,12 @@ jobs:
           scheduled = os.environ["GITHUB_EVENT_NAME"] == "schedule"
           live = os.environ["LIVE"] == "true"
           day = now.date()
-          if scheduled:
+          if os.environ["EVENT_CRON"] in ("59 7 6 12 *", "4 8 6 12 *"):
+              assert not live, "A scheduler test must not publish"
+              print("Scheduled test trigger received; this run cannot publish")
+              slot = "12" if os.environ["EVENT_CRON"] == "59 7 6 12 *" else "15"
+              fresh = day.isoformat() == "2026-12-06" and now.hour == 13 and now.minute < 55
+          elif scheduled:
               slot = cron_to_slot[os.environ["EVENT_CRON"]]
               created = subprocess.check_output([
                   "gh", "api", f"/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
