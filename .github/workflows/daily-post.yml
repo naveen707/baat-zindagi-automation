@@ -1,14 +1,15 @@
 name: Daily Instagram post
 
-# 6 posts a day (IST): 06 सुप्रभात/भक्ति · 09 हौसला · 12 ज़िंदगी का सबक · 15 रिश्ते · 18 शायरी · 21 शुभ रात्रि/भक्ति
+# Primary slots: 06:00, 09:00, 12:00, 15:00, 18:00, 21:00 IST.
+# Each slot has two fallback triggers, 12 and 27 minutes later.
 on:
   schedule:
-    - cron: "30 0 * * *"    # 06:00 IST
-    - cron: "30 3 * * *"    # 09:00 IST
-    - cron: "30 6 * * *"    # 12:00 IST
-    - cron: "30 9 * * *"    # 15:00 IST
-    - cron: "30 12 * * *"   # 18:00 IST
-    - cron: "30 15 * * *"   # 21:00 IST
+    - cron: "30,42,57 0 * * *"
+    - cron: "30,42,57 3 * * *"
+    - cron: "30,42,57 6 * * *"
+    - cron: "30,42,57 9 * * *"
+    - cron: "30,42,57 12 * * *"
+    - cron: "30,42,57 15 * * *"
   workflow_dispatch:
     inputs:
       slot:
@@ -17,7 +18,7 @@ on:
         options: [auto, "06", "09", "12", "15", "18", "21"]
         default: auto
       mode:
-        description: "dry-run = test without posting; publish = post now (needs PUBLISH_ENABLED=true)"
+        description: "dry-run = test; publish = post now (needs PUBLISH_ENABLED=true)"
         type: choice
         options: [dry-run, publish]
         default: dry-run
@@ -28,6 +29,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   post:
@@ -41,40 +43,81 @@ jobs:
       IG_USER_ID: ${{ vars.IG_USER_ID }}
       EXPECTED_IG_USERNAME: baatzindgiki.official
       GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
-      LIVE: ${{ vars.PUBLISH_ENABLED == 'true' && (github.event_name == 'schedule' || inputs.mode == 'publish') }}
+      LIVE: ${{ vars.PUBLISH_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch && (github.event_name == 'schedule' || inputs.mode == 'publish') }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.LIVE == 'true' && github.event.repository.default_branch || github.sha }}
 
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
+      - name: Check posting slot and duplicate guard
+        id: slot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_CRON: ${{ github.event.schedule }}
+          MANUAL_SLOT: ${{ inputs.slot || 'auto' }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          from datetime import datetime, timedelta
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          ist = ZoneInfo("Asia/Kolkata")
+          cron_to_slot = {"30,42,57 0 * * *":"06","30,42,57 3 * * *":"09","30,42,57 6 * * *":"12","30,42,57 9 * * *":"15","30,42,57 12 * * *":"18","30,42,57 15 * * *":"21"}
+          now = datetime.now(ist)
+          scheduled = os.environ["GITHUB_EVENT_NAME"] == "schedule"
+          live = os.environ["LIVE"] == "true"
+          day = now.date()
+          if scheduled:
+              slot = cron_to_slot[os.environ["EVENT_CRON"]]
+              created = subprocess.check_output([
+                  "gh", "api", f"/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+                  "--jq", ".created_at",
+              ], text=True).strip()
+              stamp = datetime.fromisoformat(created).astimezone(ist)
+              nominal = stamp.replace(hour=int(slot), minute=0, second=0, microsecond=0)
+              if nominal > stamp:
+                  nominal -= timedelta(days=1)
+              day = nominal.date()
+              fresh = timedelta(0) <= now - nominal <= timedelta(minutes=90)
+          else:
+              slot = os.environ["MANUAL_SLOT"]
+              if slot == "auto":
+                  minute = now.hour * 60 + now.minute
+                  slot = min(cron_to_slot.values(), key=lambda s: abs(int(s) * 60 - minute))
+              if slot not in cron_to_slot.values():
+                  raise ValueError(f"Invalid slot: {slot}")
+              fresh = True
+
+          key = f"{day}/{slot}"
+          ledger = Path("content/post-slots.json")
+          records = json.loads(ledger.read_text()) if ledger.exists() else {}
+          eligible = fresh and (not live or key not in records)
+          if not eligible:
+              print(f"Skipping {key}: {'already claimed' if fresh else 'outside its 90-minute window'}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"slot={slot}\nkey={key}\neligible={str(eligible).lower()}\n")
+          PY
+
       - name: Install Hindi text shaping + Pillow
+        if: steps.slot.outputs.eligible == 'true'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libraqm0 libfribidi0 libharfbuzz0b > /dev/null
           pip install -q pillow
 
-      - name: Work out the slot
-        id: slot
-        run: |
-          case "${{ github.event.schedule }}" in
-            "30 0 * * *")  s=06 ;;
-            "30 3 * * *")  s=09 ;;
-            "30 6 * * *")  s=12 ;;
-            "30 9 * * *")  s=15 ;;
-            "30 12 * * *") s=18 ;;
-            "30 15 * * *") s=21 ;;
-            *) s="${{ inputs.slot || 'auto' }}" ;;
-          esac
-          echo "slot=$s" >> "$GITHUB_OUTPUT"
-
       - name: Design the post
+        if: steps.slot.outputs.eligible == 'true'
         id: gen
         run: |
           ADV=""; [ "$LIVE" = "true" ] && ADV="--advance"
           python scripts/autopost.py --slot "${{ steps.slot.outputs.slot }}" --out out $ADV
 
       - name: Keep a preview of the image (7 days)
+        if: steps.slot.outputs.eligible == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: post-${{ steps.gen.outputs.slot }}-${{ github.run_id }}
@@ -82,9 +125,9 @@ jobs:
           retention-days: 7
 
       - name: Host the image publicly for Instagram
+        if: steps.slot.outputs.eligible == 'true'
         id: host
         run: |
-          # Each image goes on a throwaway 'media' branch (force-pushed) so the main history stays small.
           cd out
           git init -q && git checkout -q -b media
           git config user.name "github-actions[bot]"
@@ -93,7 +136,34 @@ jobs:
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" media
           echo "url=https://raw.githubusercontent.com/${{ github.repository }}/$(git rev-parse HEAD)/post.jpg" >> "$GITHUB_OUTPUT"
 
+      - name: Claim live slot before publishing
+        if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true'
+        env:
+          SLOT_KEY: ${{ steps.slot.outputs.key }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from datetime import date, timedelta
+          from pathlib import Path
+
+          key = os.environ["SLOT_KEY"]
+          ledger = Path("content/post-slots.json")
+          records = json.loads(ledger.read_text()) if ledger.exists() else {}
+          if key in records:
+              raise SystemExit(f"Slot already claimed: {key}")
+          cutoff = date.fromisoformat(key.split("/")[0]) - timedelta(days=14)
+          records = {k: v for k, v in records.items() if k.split("/")[0] >= cutoff.isoformat()}
+          records[key] = "claimed"
+          ledger.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/post-slots.json
+          git commit -qm "Claim Instagram slot $SLOT_KEY"
+          git push origin HEAD:${{ github.event.repository.default_branch }}
+
       - name: Publish (or dry run)
+        if: steps.slot.outputs.eligible == 'true'
         run: |
           if [ "$LIVE" = "true" ]; then
             echo "Mode: LIVE PUBLISH"
@@ -103,12 +173,26 @@ jobs:
             python scripts/ig_publisher.py publish --image-url "${{ steps.host.outputs.url }}" --caption-file out/caption.txt --dry-run
           fi
 
-      - name: Save rotation position
-        if: env.LIVE == 'true'
+      - name: Record published slot and save rotation
+        if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true'
+        env:
+          SLOT_KEY: ${{ steps.slot.outputs.key }}
         run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content/state.json
-          git diff --cached --quiet && exit 0
-          git commit -qm "Posted ${{ steps.gen.outputs.category }} ($(TZ=Asia/Kolkata date '+%F %H:%M') IST)"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          ledger = Path("content/post-slots.json")
+          records = json.loads(ledger.read_text())
+          records[os.environ["SLOT_KEY"]] = "published"
+          ledger.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
+          PY
+          git add content/post-slots.json content/state.json
+          git commit -qm "Published Instagram slot $SLOT_KEY"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin ${{ github.event.repository.default_branch }} && git push origin HEAD:${{ github.event.repository.default_branch }}; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
