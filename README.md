@@ -1,58 +1,84 @@
-# Instagram auto-poster: @baatzindgiki.official
+# 🤖 बात ज़िंदगी की — Instagram Auto-Poster
 
-Posts one item a day at **09:00 AM IST** from `content/queue.json`, using the Meta app
-**Account Automation** (App ID `2650369898761110`) and the Instagram Graph API. It runs on
-GitHub Actions' free tier and uses no third-party services or packages.
+**A fully automatic Instagram page, at ₹0 cost.**
+Every day this project designs and publishes **6 Hindi quote posts** to
+[@baatzindgiki.official](https://www.instagram.com/baatzindgiki.official/) — no manual work,
+no Metricool, no paid subscription.
 
-**Safety built in**
-- Every run checks the token's account is `@baatzindgiki.official`. It aborts for any other account and always blocks `@xpertwebcoder`.
-- **Dry run is the default.** Nothing goes live until you set the repo variable `PUBLISH_ENABLED=true`.
-- Tokens live only in GitHub encrypted secrets. Renewed tokens are masked in logs and written back with `gh secret set`.
-- Requests are signed with `appsecret_proof` when the app secret is present.
+<p align="center">
+  <img src="docs/sample-post.jpg" width="360" alt="Sample auto-generated post">
+</p>
 
-## One-time setup
+Made by **Naveen Saini**.
 
-1. **Create a repo** (public, so Instagram can fetch images from `raw.githubusercontent.com`.
-   If you want a private repo, host the media somewhere public and set `MEDIA_BASE_URL`, or use full `url` fields in the queue.)
-   Push this folder to it.
-2. **Repo → Settings → Secrets and variables → Actions**
+---
 
-   | Kind | Name | Value |
-   |---|---|---|
-   | Variable | `META_APP_ID` | `2650369898761110` |
-   | Secret | `META_APP_SECRET` | Meta app → App settings → Basic → App secret |
-   | Secret | `FB_USER_TOKEN` | Token from Graph API Explorer (short-lived is fine) |
-   | Secret | `GH_PAT` | Fine-grained PAT for **this repo only**: *Secrets: Read and write*, *Variables: Read and write* |
-   | Variable | `PUBLISH_ENABLED` | `false` for now |
+## 🗓️ Daily schedule (IST)
 
-3. **Actions → "Token setup (run once)" → Run workflow.** It exchanges the token for a
-   60-day one, finds the Page linked to @baatzindgiki.official, and saves `IG_PAGE_TOKEN` + `IG_USER_ID`.
-4. **Actions → "Daily Instagram post" → Run workflow → mode `dry-run`.** This uploads the next queued
-   item to Instagram as an *unpublished* container and stops before publishing, so nothing appears on the profile.
-5. When you're happy, set `PUBLISH_ENABLED=true`. From then on the 09:00 IST schedule posts for real.
+| Time | Topic |
+|---|---|
+| 6:00 AM | ॥ शुभ प्रभात ॥ — good morning + devotional thought |
+| 9:00 AM | हौसला — motivation |
+| 12:00 PM | ज़िंदगी का सबक — life lessons |
+| 3:00 PM | रिश्तों की कदर — respect for parents, siblings & family |
+| 6:00 PM | दिल की बात — shayari |
+| 9:00 PM | ॥ शुभ रात्रि ॥ — good night + devotional thought |
 
-## Daily use
+## ⚙️ How it works
 
-Add items to `content/queue.json` (first item posts next; posted items move to `content/posted.json`):
-
-```json
-[
-  {"type": "image", "file": "content/media/day1.jpg", "caption": "Caption #hashtag"},
-  {"type": "reel",  "url": "https://example.com/clip.mp4", "caption": "Reel caption"}
-]
+```
+cron-job.org ──(exact time)──► GitHub Actions
+                                   │
+        1. pick the next quote for the slot   (content/bank.json)
+        2. generate an AI background          (Pollinations, free)
+        3. design the post in Hindi           (Python + Pillow + Mukta font)
+        4. host the image publicly            (throwaway `media` branch)
+        5. publish via Instagram Graph API    (official Meta API)
+        6. record the slot so it never posts twice
 ```
 
-Images must be JPEG; captions can be up to 2,200 characters. If the queue is empty the run does nothing.
+- **Official API only** — Meta Instagram Graph API through a Facebook Page token.
+- **Free AI backgrounds** matched to each quote, with a plain-gradient fallback so a post never fails.
+- **Duplicate-safe** — each slot is claimed in `content/post-slots.json` before publishing.
+- **Account guard** — every run checks the token belongs to the expected account and refuses any other.
+- **Weekly token renewal + health check** — GitHub emails the owner if anything breaks.
+- **Secrets stay secret** — all tokens live in encrypted GitHub Secrets and are masked in logs.
 
-## Token renewal
+### Why cron-job.org?
+GitHub's built-in scheduler often runs late or skips runs on the free tier. A free external
+trigger (cron-job.org) calls the workflow's `workflow_dispatch` API at the exact minute; GitHub's
+own schedule stays on as a backup, and the slot ledger stops double posts.
 
-"Token health + renewal" runs every Monday. It refreshes the long-lived user token, re-derives the
-Page token and checks permissions. If the token was revoked (for example after a Facebook password
-change), the run fails and GitHub emails you. Then generate a new Explorer token, update `FB_USER_TOKEN`,
-and rerun "Token setup".
+## 📁 Project structure
 
-## Notes
+| Path | What it is |
+|---|---|
+| `.github/workflows/daily-post.yml` | Designs and publishes a post for a slot |
+| `.github/workflows/token-setup.yml` | One-time: turns a short-lived token into a permanent Page token |
+| `.github/workflows/token-refresh.yml` | Weekly token renewal + health check |
+| `scripts/autopost.py` | Picks the quote, fetches the background, renders the Hindi design |
+| `scripts/ig_publisher.py` | Instagram Graph API publishing, token handling, safety checks |
+| `content/bank.json` | 150 original Hindi quotes with matching image prompts |
+| `assets/fonts/` | Mukta & Rozha One (SIL Open Font License) |
 
-- GitHub can start scheduled runs 5–30 minutes late at busy times.
-- GitHub pauses scheduled workflows in a repo with no activity for 60 days. The daily commit after each live post keeps it active.
-- The app can stay in **Development mode**: as app admin you can publish to your own account without App Review.
+## 🚀 Use it for your own page
+
+1. Fork this repo (keep it public so Instagram can fetch the images).
+2. Create a Meta app with the **Instagram API** use case; link your Instagram professional account to a Facebook Page.
+3. Add repo **variables** `META_APP_ID`, `PUBLISH_ENABLED=false` and **secrets** `META_APP_SECRET`,
+   `FB_USER_TOKEN` (from Graph API Explorer) and `GH_PAT` (fine-grained, this repo, Secrets + Variables: read/write).
+4. Change `EXPECTED_IG_USERNAME` in the workflows to your account.
+5. Run **Token setup**, then **Daily Instagram post** in `dry-run` mode to test.
+6. Set `PUBLISH_ENABLED=true` and point a cron-job.org job at the `workflow_dispatch` API.
+7. Write your own quotes in `content/bank.json` — please don't reuse ours (see license below).
+
+## 📜 License
+
+- **Code** — [MIT](LICENSE) © 2026 Naveen Saini. Use it freely; keep the copyright notice.
+- **Quotes, captions & designs** — [CC BY-NC 4.0](content/LICENSE-CONTENT.md): credit
+  *बात ज़िंदगी की / @baatzindgiki.official* and no commercial use without permission.
+- **Fonts** — SIL Open Font License (see `assets/fonts/`).
+
+---
+
+⭐ If this helped you, star the repo and follow [@baatzindgiki.official](https://www.instagram.com/baatzindgiki.official/) 🙏
