@@ -43,6 +43,7 @@ jobs:
       META_APP_ID: ${{ vars.META_APP_ID }}
       META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
       IG_USER_ID: ${{ vars.IG_USER_ID }}
       EXPECTED_IG_USERNAME: baatzindgiki.official
       GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}

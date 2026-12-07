@@ -1,0 +1,54 @@
+name: Prepare backgrounds
+
+# Generates the AI background for upcoming quotes ahead of time and saves them in
+# content/backgrounds/, so posts use a ready, relevant image instead of a plain gradient.
+# Nothing is posted to Instagram by this workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "How many new backgrounds to make this run (about 40 s each)"
+        default: "30"
+      redo:
+        description: "Optional: regenerate specific ones, e.g. family:3,night:0"
+        default: ""
+  schedule:
+    - cron: "17 19 * * *"   # 00:47 IST daily top-up (GitHub may run it late; that's fine)
+
+concurrency:
+  group: prepare-backgrounds
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow with Hindi text shaping
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libraqm0 libfribidi0 libharfbuzz0b > /dev/null
+          pip install -q pillow
+
+      - name: Generate backgrounds
+        run: python scripts/prepare_backgrounds.py --limit "${{ inputs.limit || '30' }}" --redo "${{ inputs.redo }}"
+
+      - name: Save them to the repo
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/backgrounds
+          git diff --cached --quiet && { echo "Nothing new."; exit 0; }
+          git commit -qm "Add pre-made AI backgrounds ($(git diff --cached --name-only | wc -l) images)"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep 8; done
+          exit 1
