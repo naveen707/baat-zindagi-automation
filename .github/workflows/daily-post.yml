@@ -45,6 +45,7 @@ jobs:
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
       BG_ORDER: ${{ vars.BG_ORDER }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
       IG_USER_ID: ${{ vars.IG_USER_ID }}
       EXPECTED_IG_USERNAME: baatzindgiki.official
       GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
