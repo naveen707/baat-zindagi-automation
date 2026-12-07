@@ -187,6 +187,29 @@ def bg_pexels(prompt, category, seed):
     return None, None
 
 
+def bg_pixabay(prompt, category, seed):
+    """A free stock photo from Pixabay (needs the free PIXABAY_API_KEY secret from pixabay.com/api/docs).
+    Same automatic search words as Pexels; photos are downloaded, never hot-linked."""
+    key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not key:
+        return None, None
+    for q in pexels_queries(prompt, category):
+        try:
+            res = json.loads(http_get("https://pixabay.com/api/?" + urllib.parse.urlencode(
+                {"key": key, "q": q[:100], "image_type": "photo", "orientation": "vertical",
+                 "safesearch": "true", "per_page": 20, "min_width": 800, "order": "popular"}), timeout=30))
+            hits = res.get("hits") or []
+            if not hits:
+                print(f"Pixabay: nothing for '{q}', trying broader words", file=sys.stderr)
+                continue
+            ph = random.Random(seed).choice(hits[:10])
+            img = Image.open(io.BytesIO(http_get(ph["largeImageURL"], timeout=60)))
+            return cover(img), f"pixabay:{ph['id']} ('{q}', by {ph.get('user', '?')})"
+        except Exception as e:  # noqa: BLE001
+            print(f"Pixabay failed for '{q}': {e}", file=sys.stderr)
+    return None, None
+
+
 def bg_gradient(c1, c2):
     a, b = hex_rgb(c1), hex_rgb(c2)
     grad = Image.linear_gradient("L").resize((W, H))
@@ -335,9 +358,10 @@ def main():
 
     # Background sources, tried in order (repo variable BG_ORDER can change it):
     #   pexels       - free stock photo matched to the quote (needs PEXELS_API_KEY)
+    #   pixabay      - free stock photo matched to the quote (needs PIXABAY_API_KEY)
     #   premade      - AI background generated in advance (content/backgrounds/)
     #   pollinations - AI background generated live (free, but often busy)
-    order = os.environ.get("BG_ORDER", "").strip() or "pexels,premade,pollinations"
+    order = os.environ.get("BG_ORDER", "").strip() or "pexels,pixabay,premade,pollinations"
     bg, src = (None, None)
     for source in [x.strip() for x in order.split(",") if x.strip()]:
         if source == "premade":
@@ -346,6 +370,8 @@ def main():
             continue
         elif source == "pexels":
             bg, src = bg_pexels(item["p"], category, seed)
+        elif source == "pixabay":
+            bg, src = bg_pixabay(item["p"], category, seed)
         elif source == "pollinations":
             bg, src = bg_pollinations(item["p"], seed)
         if bg is not None:
