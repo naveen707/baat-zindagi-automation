@@ -27,12 +27,15 @@ def main():
     bank = json.loads(A.BANK.read_text(encoding="utf-8"))
     redo = {tuple(x.split(":")) for x in a.redo.split(",") if ":" in x}
     todo = []
-    # interleave categories so a partial run still fills every slot's next posts first
+    # start each category at the quote that will be posted next, and interleave categories,
+    # so even a partial run covers every slot's upcoming posts first
+    state = json.loads(A.STATE.read_text(encoding="utf-8")) if A.STATE.exists() else {}
     longest = max(len(v) for v in bank.values())
-    for i in range(longest):
+    for k in range(longest):
         for cat, items in bank.items():
-            if a.category and cat != a.category or i >= len(items):
+            if (a.category and cat != a.category) or k >= len(items):
                 continue
+            i = (state.get(cat, 0) + k) % len(items)
             path = A.premade_path(cat, i)
             if not path.exists() or (cat, str(i)) in redo:
                 todo.append((cat, i, items[i]["p"], path))
