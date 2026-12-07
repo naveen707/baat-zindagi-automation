@@ -94,22 +94,51 @@ def cover(img):
     return img.crop((l, t, l + W, t + H))
 
 
-def bg_pollinations(prompt, seed):
-    # Ask for a taller image and cut the bottom strip, where the free tier stamps its small logo.
-    url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(f"{prompt}, {NEGATIVE}")
-           + f"?width={W}&height={H + 140}&seed={seed}&nologo=true&enhance=true&model=flux")
-    for attempt in range(3):
+BACKGROUNDS = ROOT / "content" / "backgrounds"
+
+
+def premade_path(category, idx):
+    return BACKGROUNDS / category / f"{idx:03d}.jpg"
+
+
+def bg_premade(category, idx):
+    """A background generated in advance by the 'Prepare backgrounds' workflow."""
+    p = premade_path(category, idx)
+    if p.exists():
         try:
-            data = http_get(url)
-            img = Image.open(io.BytesIO(data))
-            img.load()
-            if img.width >= 512:
-                w, h = img.size  # trim edges (stray frames) and the bottom strip with the logo
-                img = img.convert("RGB").crop((int(w * 0.04), int(h * 0.03), int(w * 0.96), int(h * 0.90)))
-                return cover(img), "pollinations"
+            return cover(Image.open(p)), f"premade:{p.relative_to(ROOT)}"
         except Exception as e:  # noqa: BLE001
-            print(f"Pollinations attempt {attempt + 1} failed: {e}", file=sys.stderr)
-        time.sleep(20)
+            print(f"Pre-made background unreadable ({p}): {e}", file=sys.stderr)
+    return None, None
+
+
+def _pollinations_image(data):
+    img = Image.open(io.BytesIO(data))
+    img.load()
+    if img.width < 512:
+        raise ValueError(f"image too small ({img.width}px)")
+    w, h = img.size  # trim edges (stray frames) and the bottom strip where the free tier stamps its logo
+    return cover(img.convert("RGB").crop((int(w * 0.04), int(h * 0.03), int(w * 0.96), int(h * 0.90))))
+
+
+def bg_pollinations(prompt, seed, attempts=4, wait=20):
+    """AI background. With a free POLLINATIONS_KEY (enter.pollinations.ai) it uses the keyed API first;
+    otherwise (or if that fails) the anonymous endpoint, which is throttled, so it retries patiently."""
+    full = urllib.parse.quote(f"{prompt}, {NEGATIVE}")
+    q = f"width={W}&height={H + 140}&seed={seed}&nologo=true&model=flux"
+    key = os.environ.get("POLLINATIONS_KEY", "").strip()
+    tries = []
+    if key:
+        tries.append(("pollinations-key", f"https://gen.pollinations.ai/image/{full}?{q}", {"Authorization": f"Bearer {key}"}))
+    tries.append(("pollinations", f"https://image.pollinations.ai/prompt/{full}?{q}", {}))
+    for name, url, headers in tries:
+        for attempt in range(attempts):
+            try:
+                return _pollinations_image(http_get(url, headers, timeout=120)), name
+            except Exception as e:  # noqa: BLE001
+                print(f"{name} attempt {attempt + 1}/{attempts} failed: {e}", file=sys.stderr)
+            if attempt < attempts - 1:
+                time.sleep(wait * (attempt + 1))
     return None, None
 
 
@@ -277,8 +306,8 @@ def main():
     item = bank[idx]
     seed = int(datetime.now(IST).strftime("%Y%m%d")) * 10 + int(slot) // 3
 
-    bg, src = (None, None)
-    if not a.no_network:
+    bg, src = bg_premade(category, idx)
+    if bg is None and not a.no_network:
         bg, src = bg_pollinations(item["p"], seed)
         if bg is None:
             bg, src = bg_pexels(STYLE[category]["pexels"], seed)
