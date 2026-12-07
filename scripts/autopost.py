@@ -142,22 +142,49 @@ def bg_pollinations(prompt, seed, attempts=4, wait=20):
     return None, None
 
 
-def bg_pexels(query, seed):
+STOP = {"a", "an", "the", "of", "on", "in", "at", "with", "and", "by", "for", "to", "from", "into", "its",
+        "his", "her", "their", "while", "near", "over", "under", "one", "two", "small", "large", "giant", "soft",
+        "warm", "golden", "glowing", "beautiful", "cinematic", "light", "lit", "seen", "another", "being", "away"}
+
+
+def pexels_queries(prompt, category):
+    """Search words picked automatically from the quote's scene prompt, most specific first."""
+    scene = prompt.split(",")[0].lower()
+    words = [w.strip(".'\"") for w in scene.replace("-", " ").split()]
+    words = [w for w in words if w and w not in STOP]
+    tries = []
+    if words:
+        tries.append(" ".join(words[:5]))
+        tries.append(" ".join(words[:3]))
+    tries.append(STYLE[category]["pexels"])
+    seen, out = set(), []
+    for q in tries:
+        if q and q not in seen:
+            seen.add(q)
+            out.append(q)
+    return out
+
+
+def bg_pexels(prompt, category, seed):
+    """A free stock photo from Pexels (needs the free PEXELS_API_KEY secret). Picks a portrait
+    photo that matches the quote's scene; the seed (date + slot) keeps the choice varied."""
     key = os.environ.get("PEXELS_API_KEY", "").strip()
     if not key:
         return None, None
-    try:
-        res = json.loads(http_get("https://api.pexels.com/v1/search?" + urllib.parse.urlencode(
-            {"query": query, "orientation": "portrait", "per_page": 30}), {"Authorization": key}, 30))
-        photos = res.get("photos") or []
-        if not photos:
-            return None, None
-        ph = random.Random(seed).choice(photos)
-        img = Image.open(io.BytesIO(http_get(ph["src"]["large2x"], timeout=60)))
-        return cover(img), f"pexels:{ph['id']}"
-    except Exception as e:  # noqa: BLE001
-        print(f"Pexels failed: {e}", file=sys.stderr)
-        return None, None
+    for q in pexels_queries(prompt, category):
+        try:
+            res = json.loads(http_get("https://api.pexels.com/v1/search?" + urllib.parse.urlencode(
+                {"query": q, "orientation": "portrait", "size": "large", "per_page": 15}), {"Authorization": key}, 30))
+            photos = [p for p in (res.get("photos") or []) if p.get("width", 0) >= 1000]
+            if not photos:
+                print(f"Pexels: nothing for '{q}', trying broader words", file=sys.stderr)
+                continue
+            ph = random.Random(seed).choice(photos[:10])
+            img = Image.open(io.BytesIO(http_get(ph["src"]["large2x"], timeout=60)))
+            return cover(img), f"pexels:{ph['id']} ('{q}', photo by {ph.get('photographer', '?')})"
+        except Exception as e:  # noqa: BLE001
+            print(f"Pexels failed for '{q}': {e}", file=sys.stderr)
+    return None, None
 
 
 def bg_gradient(c1, c2):
@@ -306,11 +333,23 @@ def main():
     item = bank[idx]
     seed = int(datetime.now(IST).strftime("%Y%m%d")) * 10 + int(slot) // 3
 
-    bg, src = bg_premade(category, idx)
-    if bg is None and not a.no_network:
-        bg, src = bg_pollinations(item["p"], seed)
-        if bg is None:
-            bg, src = bg_pexels(STYLE[category]["pexels"], seed)
+    # Background sources, tried in order (repo variable BG_ORDER can change it):
+    #   pexels       - free stock photo matched to the quote (needs PEXELS_API_KEY)
+    #   premade      - AI background generated in advance (content/backgrounds/)
+    #   pollinations - AI background generated live (free, but often busy)
+    order = os.environ.get("BG_ORDER", "").strip() or "pexels,premade,pollinations"
+    bg, src = (None, None)
+    for source in [x.strip() for x in order.split(",") if x.strip()]:
+        if source == "premade":
+            bg, src = bg_premade(category, idx)
+        elif a.no_network:
+            continue
+        elif source == "pexels":
+            bg, src = bg_pexels(item["p"], category, seed)
+        elif source == "pollinations":
+            bg, src = bg_pollinations(item["p"], seed)
+        if bg is not None:
+            break
     if bg is None:
         bg, src = bg_gradient(*STYLE[category]["fallback"])
 
