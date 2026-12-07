@@ -37,7 +37,7 @@ permissions:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
       META_APP_ID: ${{ vars.META_APP_ID }}
@@ -209,3 +209,21 @@ jobs:
             sleep 5
           done
           exit 1
+
+      - name: Top up AI backgrounds for upcoming posts
+        # Makes up to 3 ready-made backgrounds after each live post, so future posts never
+        # fall back to a plain gradient. Never affects the post itself.
+        if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/prepare_backgrounds.py --limit 3 --gap 16
+          git add content/backgrounds
+          git diff --cached --quiet && exit 0
+          git commit -qm "Top up pre-made backgrounds"
+          for i in 1 2 3; do
+            git pull -q --rebase origin ${{ github.event.repository.default_branch }} && git push -q origin HEAD:${{ github.event.repository.default_branch }} && exit 0
+            sleep 5
+          done
