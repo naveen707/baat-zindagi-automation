@@ -10,6 +10,7 @@ Background sources, tried in order (all free):
   3. Built-in gradient, so a post never fails because of the background
 """
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -327,6 +328,77 @@ def caption_for(category, text):
             f"{TAGS[category]} {COMMON_TAGS}")
 
 
+# ------------------------------------------------------------------ quotes
+
+FRESH = ROOT / "content" / "fresh.json"
+
+
+def pick_quotes(category, n, bank, state, force_index=None):
+    """New AI-written quotes first (content/fresh.json, see gen_quotes.py), oldest first;
+    if there are not enough, the hand-written bank fills in (rotating, oldest-used first)."""
+    items = []
+    if force_index is None and FRESH.exists():
+        pool = json.loads(FRESH.read_text(encoding="utf-8")).get(category, [])
+        items = [dict(x) for x in pool[:n]]
+    i = force_index if force_index is not None else state.get(category, 0)
+    while len(items) < n:
+        j = i % len(bank)
+        items.append({"t": bank[j]["t"], "p": bank[j]["p"], "idx": j})
+        i += 1
+    return items
+
+
+def mark_used(category, items, bank, state):
+    used_ids = {it["id"] for it in items if "id" in it}
+    if used_ids and FRESH.exists():
+        fresh = json.loads(FRESH.read_text(encoding="utf-8"))
+        fresh[category] = [x for x in fresh.get(category, []) if x.get("id") not in used_ids]
+        FRESH.write_text(json.dumps(fresh, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    from_bank = [it for it in items if "idx" in it]
+    if from_bank:
+        state[category] = (from_bank[-1]["idx"] + 1) % len(bank)
+        STATE.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+
+
+def premade_any(category, key):
+    """A ready-made background of the same category, chosen by the quote, for new quotes."""
+    files = sorted((BACKGROUNDS / category).glob("*.jpg"))
+    if not files:
+        return None, None
+    p = files[int(hashlib.sha1(key.encode()).hexdigest(), 16) % len(files)]
+    try:
+        return cover(Image.open(p)), f"premade-pool:{p.relative_to(ROOT)}"
+    except Exception:  # noqa: BLE001
+        return None, None
+
+
+def background_for(item, category, order, seed, no_network, first=True):
+    """Background for one quote. Bank quotes have their own pre-made image; new quotes try the
+    live sources (AI made for exactly this quote) and then reuse a same-mood pre-made image."""
+    for source in order:
+        bg, src = None, None
+        if source == "premade":
+            if "idx" in item:
+                bg, src = bg_premade(category, item["idx"])
+            continue_live = "id" in item and not no_network and "pollinations" in order
+            if bg is None and not continue_live:
+                bg, src = premade_any(category, item["t"])
+        elif no_network:
+            continue
+        elif source == "pexels":
+            bg, src = bg_pexels(item["p"], category, seed)
+        elif source == "pixabay":
+            bg, src = bg_pixabay(item["p"], category, seed)
+        elif source == "pollinations":
+            bg, src = bg_pollinations(item["p"], seed, attempts=3 if first else 2)
+        if bg is not None:
+            return bg, src
+    bg, src = premade_any(category, item["t"])
+    if bg is not None:
+        return bg, src
+    return bg_gradient(*STYLE[category]["fallback"])
+
+
 # ------------------------------------------------------------------ slot + state
 
 def current_slot():
@@ -353,60 +425,40 @@ def main():
     category = SLOTS[slot]
     bank = json.loads(BANK.read_text(encoding="utf-8"))[category]
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    idx = a.index if a.index is not None else state.get(category, 0) % len(bank)
-    item = bank[idx]
     seed = int(datetime.now(IST).strftime("%Y%m%d")) * 10 + int(slot) // 3
+    reel_slots = {x.strip().zfill(2) for x in (os.environ.get("REEL_SLOTS", "").strip() or "06,12,18").split(",") if x.strip()}
+    want_reel = slot in reel_slots and not a.no_reel
+    items = pick_quotes(category, 3 if want_reel else 1, bank, state, a.index)
 
     # Background sources, tried in order (repo variable BG_ORDER can change it):
     #   pexels       - free stock photo matched to the quote (needs PEXELS_API_KEY)
     #   pixabay      - free stock photo matched to the quote (needs PIXABAY_API_KEY)
     #   premade      - AI background generated in advance (content/backgrounds/)
     #   pollinations - AI background generated live (free, but often busy)
-    order = os.environ.get("BG_ORDER", "").strip() or "pexels,pixabay,premade,pollinations"
-    bg, src = (None, None)
-    for source in [x.strip() for x in order.split(",") if x.strip()]:
-        if source == "premade":
-            bg, src = bg_premade(category, idx)
-        elif a.no_network:
-            continue
-        elif source == "pexels":
-            bg, src = bg_pexels(item["p"], category, seed)
-        elif source == "pixabay":
-            bg, src = bg_pixabay(item["p"], category, seed)
-        elif source == "pollinations":
-            bg, src = bg_pollinations(item["p"], seed)
-        if bg is not None:
-            break
-    if bg is None:
-        bg, src = bg_gradient(*STYLE[category]["fallback"])
+    order = [x.strip() for x in (os.environ.get("BG_ORDER", "").strip() or "pexels,pixabay,premade,pollinations").split(",") if x.strip()]
+    bgs = [background_for(it, category, order, seed + k, a.no_network, first=(k == 0)) for k, it in enumerate(items)]
+    bg, src = bgs[0]
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    item = items[0]
     compose(bg, category, item["t"]).save(out / "post.jpg", "JPEG", quality=92, optimize=True)
     (out / "caption.txt").write_text(caption_for(category, item["t"]), encoding="utf-8")
-    print(f"slot={slot} category={category} index={idx}/{len(bank)} background={src}")
+    print(f"slot={slot} category={category} quote={item.get('id', item.get('idx'))} background={src}")
 
-    # Reels: these slots get a ~35-second "3 बातें" video using the next 3 quotes of the category
+    # Reels: these slots get a ~35-second "3 बातें" video using 3 quotes of the category
     # (repo variable REEL_SLOTS changes which slots)
-    kind, thumb, used = "image", 0, 1
-    reel_slots = {x.strip().zfill(2) for x in (os.environ.get("REEL_SLOTS", "").strip() or "06,12,18").split(",") if x.strip()}
-    if slot in reel_slots and not a.no_reel:
+    kind, thumb = "image", 0
+    if want_reel:
         import make_reel  # local module; imports this one, so it is loaded only when needed
-        items = [(item["t"], bg)]
-        for k in (1, 2):
-            j = (idx + k) % len(bank)
-            other = bg_premade(category, j)[0]
-            if other is None and not a.no_network and "pollinations" in order:
-                other = bg_pollinations(bank[j]["p"], seed + k)[0]
-            items.append((bank[j]["t"], other if other is not None else bg))
-        thumb = make_reel.make_reel(items, category, out / "reel.mp4", seed=seed)
-        (out / "caption.txt").write_text(make_reel.reel_caption(category, [t for t, _ in items]), encoding="utf-8")
-        kind, used = "reel", len(items)
-        print(f"reel: {out / 'reel.mp4'} (cover at {thumb} ms, quotes {idx}..{idx + used - 1})")
+        pairs = [(it["t"], b if b is not None else bg) for it, (b, _) in zip(items, bgs)]
+        thumb = make_reel.make_reel(pairs, category, out / "reel.mp4", seed=seed)
+        (out / "caption.txt").write_text(make_reel.reel_caption(category, [t for t, _ in pairs]), encoding="utf-8")
+        kind = "reel"
+        print(f"reel: {out / 'reel.mp4'} (cover at {thumb} ms, quotes {[it.get('id', it.get('idx')) for it in items]})")
 
     if a.advance:
-        state[category] = (idx + used) % len(bank)
-        STATE.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+        mark_used(category, items, bank, state)
     gh = os.environ.get("GITHUB_OUTPUT")
     if gh:
         with open(gh, "a") as fh:
