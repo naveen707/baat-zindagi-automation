@@ -146,20 +146,44 @@ def post_json(url, body, headers, timeout=120):
         return json.loads(r.read().decode("utf-8"))
 
 
+def gemini_models(key):
+    """Preferred model names first, then any text 'flash' model the key can use (names change over time)."""
+    wanted = [m.strip() for m in (os.environ.get("GEMINI_MODEL") or "gemini-flash-latest,gemini-flash-lite-latest").split(",") if m.strip()]
+    try:
+        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+                                     headers={"x-goog-api-key": key})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            listed = json.loads(r.read().decode())["models"]
+        names = [m["name"].split("/", 1)[1] for m in listed
+                 if "generateContent" in m.get("supportedGenerationMethods", [])
+                 and "flash" in m["name"] and not re.search(r"image|tts|audio|live|thinking|exp|preview", m["name"])]
+        names.sort(key=lambda n: ("lite" in n, [-int(x) for x in re.findall(r"\d+", n)]))
+        wanted += [n for n in names if n not in wanted][:3]
+    except Exception as e:  # noqa: BLE001
+        print(f"gemini model list failed: {str(e)[:160]}", file=sys.stderr)
+    return wanted
+
+
 def ask_gemini(prompt):
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         return None
-    models = [m.strip() for m in (os.environ.get("GEMINI_MODEL") or "gemini-flash-latest,gemini-flash-lite-latest,gemini-2.5-flash").split(",") if m.strip()]
-    for m in models:
-        try:
-            r = post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
-                          {"contents": [{"parts": [{"text": prompt}]}],
-                           "generationConfig": {"temperature": 1.0, "responseMimeType": "application/json"}},
-                          {"x-goog-api-key": key})
-            return "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"]), f"gemini:{m}"
-        except Exception as e:  # noqa: BLE001
-            print(f"gemini {m} failed: {str(e)[:160]}", file=sys.stderr)
+    for m in gemini_models(key):
+        for attempt in range(2):
+            try:
+                r = post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                              {"contents": [{"parts": [{"text": prompt}]}],
+                               "generationConfig": {"temperature": 1.0, "responseMimeType": "application/json"}},
+                              {"x-goog-api-key": key})
+                return "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"]), f"gemini:{m}"
+            except urllib.error.HTTPError as e:
+                print(f"gemini {m} failed: HTTP {e.code} {e.read()[:200]!r}", file=sys.stderr)
+                if e.code not in (429, 500, 503):
+                    break
+                time.sleep(30)
+            except Exception as e:  # noqa: BLE001
+                print(f"gemini {m} failed: {str(e)[:160]}", file=sys.stderr)
+                break
     return None
 
 
@@ -179,6 +203,8 @@ def ask_pollinations(prompt):
                 return r["choices"][0]["message"]["content"], name
             except Exception as e:  # noqa: BLE001
                 print(f"{name} attempt {attempt + 1} failed: {str(e)[:160]}", file=sys.stderr)
+                if getattr(e, "code", None) in (401, 402, 403):
+                    break  # needs a key or credits; retrying will not help
                 time.sleep(15 * (attempt + 1))
     return None
 
@@ -236,7 +262,7 @@ def top_up(category, target, order, max_calls=3):
             if got:
                 break
         if not got:
-            print("No AI provider answered; keeping the current stock.")
+            print("No AI provider answered (add the free GEMINI_API_KEY secret); keeping the current stock.")
             break
         raw, src = got
         try:
