@@ -386,17 +386,26 @@ def main():
     (out / "caption.txt").write_text(caption_for(category, item["t"]), encoding="utf-8")
     print(f"slot={slot} category={category} index={idx}/{len(bank)} background={src}")
 
-    # Reels: these slots also get a 10-second video (repo variable REEL_SLOTS changes which ones)
-    kind, thumb = "image", 0
+    # Reels: these slots get a ~35-second "3 बातें" video using the next 3 quotes of the category
+    # (repo variable REEL_SLOTS changes which slots)
+    kind, thumb, used = "image", 0, 1
     reel_slots = {x.strip().zfill(2) for x in (os.environ.get("REEL_SLOTS", "").strip() or "06,12,18").split(",") if x.strip()}
     if slot in reel_slots and not a.no_reel:
         import make_reel  # local module; imports this one, so it is loaded only when needed
-        thumb = make_reel.make_reel(bg, category, item["t"], out / "reel.mp4")
-        kind = "reel"
-        print(f"reel: {out / 'reel.mp4'} (cover at {thumb} ms)")
+        items = [(item["t"], bg)]
+        for k in (1, 2):
+            j = (idx + k) % len(bank)
+            other = bg_premade(category, j)[0]
+            if other is None and not a.no_network and "pollinations" in order:
+                other = bg_pollinations(bank[j]["p"], seed + k)[0]
+            items.append((bank[j]["t"], other if other is not None else bg))
+        thumb = make_reel.make_reel(items, category, out / "reel.mp4", seed=seed)
+        (out / "caption.txt").write_text(make_reel.reel_caption(category, [t for t, _ in items]), encoding="utf-8")
+        kind, used = "reel", len(items)
+        print(f"reel: {out / 'reel.mp4'} (cover at {thumb} ms, quotes {idx}..{idx + used - 1})")
 
     if a.advance:
-        state[category] = (idx + 1) % len(bank)
+        state[category] = (idx + used) % len(bank)
         STATE.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     gh = os.environ.get("GITHUB_OUTPUT")
     if gh:
