@@ -45,6 +45,7 @@ jobs:
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
       BG_ORDER: ${{ vars.BG_ORDER }}
+      REEL_SLOTS: ${{ vars.REEL_SLOTS }}
       PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
       IG_USER_ID: ${{ vars.IG_USER_ID }}
       EXPECTED_IG_USERNAME: baatzindgiki.official
@@ -122,7 +123,8 @@ jobs:
         if: steps.slot.outputs.eligible == 'true'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libraqm0 libfribidi0 libharfbuzz0b > /dev/null
-          pip install -q pillow
+          pip install -q pillow numpy
+          command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null
 
       - name: Design the post
         if: steps.slot.outputs.eligible == 'true'
@@ -147,9 +149,13 @@ jobs:
           git init -q && git checkout -q -b media
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add post.jpg && git commit -qm "media ${{ github.run_id }}"
+          git add post.jpg
+          [ -f reel.mp4 ] && git add reel.mp4
+          git commit -qm "media ${{ github.run_id }}"
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" media
-          echo "url=https://raw.githubusercontent.com/${{ github.repository }}/$(git rev-parse HEAD)/post.jpg" >> "$GITHUB_OUTPUT"
+          base="https://raw.githubusercontent.com/${{ github.repository }}/$(git rev-parse HEAD)"
+          echo "url=$base/post.jpg" >> "$GITHUB_OUTPUT"
+          if [ -f reel.mp4 ]; then echo "video_url=$base/reel.mp4" >> "$GITHUB_OUTPUT"; fi
 
       - name: Claim live slot before publishing
         if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true'
@@ -182,10 +188,10 @@ jobs:
         run: |
           if [ "$LIVE" = "true" ]; then
             echo "Mode: LIVE PUBLISH"
-            python scripts/ig_publisher.py publish --image-url "${{ steps.host.outputs.url }}" --caption-file out/caption.txt
+            python scripts/ig_publisher.py publish --image-url "${{ steps.host.outputs.url }}" --video-url "${{ steps.host.outputs.video_url }}" --thumb-offset "${{ steps.gen.outputs.thumb || 4000 }}" --caption-file out/caption.txt
           else
             echo "Mode: DRY RUN (nothing will be posted)"
-            python scripts/ig_publisher.py publish --image-url "${{ steps.host.outputs.url }}" --caption-file out/caption.txt --dry-run
+            python scripts/ig_publisher.py publish --image-url "${{ steps.host.outputs.url }}" --video-url "${{ steps.host.outputs.video_url }}" --thumb-offset "${{ steps.gen.outputs.thumb || 4000 }}" --caption-file out/caption.txt --dry-run
           fi
 
       - name: Record published slot and save rotation
