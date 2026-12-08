@@ -224,7 +224,7 @@ jobs:
         # Keeps 3 days of brand-new quotes in stock (scripts/gen_quotes.py). Never affects the post.
         if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true'
         continue-on-error: true
-        timeout-minutes: 6
+        timeout-minutes: 9
         run: |
           python scripts/gen_quotes.py --category "${{ steps.gen.outputs.category }}" --target 9
           git add content/fresh.json content/history.json
