@@ -278,10 +278,17 @@ def cmd_publish(args):
     used, total = publishing_quota(token, ig_id)
     if used >= total:
         die("Daily publishing limit reached.")
+    if not (args.image_url or args.video_url):
+        die("Give --image-url or --video-url.")
     print(f"Image: {args.image_url}")
-    cid = graph("POST", f"{ig_id}/media", token, image_url=args.image_url, caption=caption)["id"]
+    if args.video_url:
+        print(f"Reel: {args.video_url}")
+        cid = graph("POST", f"{ig_id}/media", token, media_type="REELS", video_url=args.video_url,
+                    caption=caption, share_to_feed="true", thumb_offset=str(args.thumb_offset))["id"]
+    else:
+        cid = graph("POST", f"{ig_id}/media", token, image_url=args.image_url, caption=caption)["id"]
     print(f"Created unpublished container {cid}")
-    wait_for_container(token, cid)
+    wait_for_container(token, cid, timeout=600 if args.video_url else 300)  # reels take longer to process
     if args.dry_run:
         print("DRY RUN: media accepted by Instagram; stopped before media_publish. Nothing was posted.")
         return
@@ -299,7 +306,9 @@ def main():
     pp = sub.add_parser("post")
     pp.add_argument("--dry-run", action="store_true")
     pb = sub.add_parser("publish")
-    pb.add_argument("--image-url", required=True)
+    pb.add_argument("--image-url", default="")
+    pb.add_argument("--video-url", default="", help="publish a Reel from this MP4 instead of the image")
+    pb.add_argument("--thumb-offset", type=int, default=4000, help="Reel cover frame, in ms")
     pb.add_argument("--caption-file", required=True)
     pb.add_argument("--dry-run", action="store_true")
     args = p.parse_args()

@@ -344,6 +344,7 @@ def main():
     p.add_argument("--index", type=int, help="force a quote index (preview)")
     p.add_argument("--no-network", action="store_true", help="skip AI/Pexels, use gradient (local preview)")
     p.add_argument("--advance", action="store_true", help="save the rotation position (live runs only)")
+    p.add_argument("--no-reel", action="store_true", help="never make a reel, even for reel slots")
     a = p.parse_args()
 
     slot = current_slot() if a.slot in ("auto", "") else a.slot.zfill(2)
@@ -385,13 +386,22 @@ def main():
     (out / "caption.txt").write_text(caption_for(category, item["t"]), encoding="utf-8")
     print(f"slot={slot} category={category} index={idx}/{len(bank)} background={src}")
 
+    # Reels: these slots also get a 10-second video (repo variable REEL_SLOTS changes which ones)
+    kind, thumb = "image", 0
+    reel_slots = {x.strip().zfill(2) for x in (os.environ.get("REEL_SLOTS", "").strip() or "06,12,18").split(",") if x.strip()}
+    if slot in reel_slots and not a.no_reel:
+        import make_reel  # local module; imports this one, so it is loaded only when needed
+        thumb = make_reel.make_reel(bg, category, item["t"], out / "reel.mp4")
+        kind = "reel"
+        print(f"reel: {out / 'reel.mp4'} (cover at {thumb} ms)")
+
     if a.advance:
         state[category] = (idx + 1) % len(bank)
         STATE.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     gh = os.environ.get("GITHUB_OUTPUT")
     if gh:
         with open(gh, "a") as fh:
-            fh.write(f"slot={slot}\ncategory={category}\nbackground={src}\n")
+            fh.write(f"slot={slot}\ncategory={category}\nbackground={src}\nkind={kind}\nthumb={thumb}\n")
 
 
 if __name__ == "__main__":
