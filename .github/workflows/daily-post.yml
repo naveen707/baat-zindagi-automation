@@ -44,6 +44,8 @@ jobs:
       META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      QUOTE_PROVIDERS: ${{ vars.QUOTE_PROVIDERS }}
       BG_ORDER: ${{ vars.BG_ORDER }}
       REEL_SLOTS: ${{ vars.REEL_SLOTS }}
       PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -208,7 +210,7 @@ jobs:
           records[os.environ["SLOT_KEY"]] = "published"
           ledger.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
           PY
-          git add content/post-slots.json content/state.json
+          git add content/post-slots.json content/state.json content/fresh.json
           git commit -qm "Published Instagram slot $SLOT_KEY"
           for attempt in 1 2 3; do
             if git pull --rebase origin ${{ github.event.repository.default_branch }} && git push origin HEAD:${{ github.event.repository.default_branch }}; then
@@ -217,6 +219,21 @@ jobs:
             sleep 5
           done
           exit 1
+
+      - name: Write new quotes for this category
+        # Keeps 3 days of brand-new quotes in stock (scripts/gen_quotes.py). Never affects the post.
+        if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true'
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          python scripts/gen_quotes.py --category "${{ steps.gen.outputs.category }}" --target 9
+          git add content/fresh.json content/history.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "New quotes (${{ steps.gen.outputs.category }})"
+          for i in 1 2 3; do
+            git pull -q --rebase origin ${{ github.event.repository.default_branch }} && git push -q origin HEAD:${{ github.event.repository.default_branch }} && exit 0
+            sleep 5
+          done
 
       - name: Top up AI backgrounds for upcoming posts
         # Makes up to 3 ready-made backgrounds after each live post, so future posts never

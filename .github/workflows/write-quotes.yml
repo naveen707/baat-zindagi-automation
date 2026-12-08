@@ -1,0 +1,54 @@
+name: Write new quotes
+
+# Keeps a stock of brand-new, never-repeated Hindi quotes for every category (content/fresh.json),
+# written by a free AI and checked by scripts/gen_quotes.py. The daily post also tops up its own
+# category after each live post; this run is the nightly safety net and can be started by hand.
+on:
+  schedule:
+    - cron: "41 20 * * *"   # 02:11 IST
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Unused quotes to keep per category"
+        default: "9"
+      save:
+        description: "Commit the new quotes (no = just show them)"
+        type: choice
+        options: ["yes", "no"]
+        default: "yes"
+
+concurrency:
+  group: write-quotes
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
+      QUOTE_PROVIDERS: ${{ vars.QUOTE_PROVIDERS }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Write and check new quotes
+        run: python scripts/gen_quotes.py --target "${{ inputs.target || '9' }}"
+      - name: Save them
+        if: inputs.save != 'no'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/fresh.json content/history.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "New quotes"
+          for i in 1 2 3; do
+            git pull -q --rebase origin ${{ github.event.repository.default_branch }} && git push -q origin HEAD:${{ github.event.repository.default_branch }} && exit 0
+            sleep 5
+          done
+          exit 1
