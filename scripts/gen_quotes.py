@@ -94,7 +94,12 @@ def clean(t):
     t = re.sub(r"[ \t]+", " ", t)
     t = "\n".join(ln.strip() for ln in t.split("\n") if ln.strip())
     t = t.replace("**", "*")
-    return t
+    lines = t.split("\n")
+    # a 1–2 word tail like "होता है।" reads as a broken line: join it to the line above
+    while len(lines) > 2 and len(lines[-1].split()) <= 2 and "*" not in lines[-1] \
+            and len((lines[-2] + " " + lines[-1]).replace("*", "")) <= 36:
+        lines[-2:] = [lines[-2] + " " + lines[-1]]
+    return "\n".join(lines)
 
 
 def check(t, p):
@@ -139,7 +144,7 @@ def too_similar(n, pool):
 
 # ------------------------------------------------------------------ providers
 
-def post_json(url, body, headers, timeout=120):
+def post_json(url, body, headers, timeout=100):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "User-Agent": "baat-zindagi-bot/1.0", **headers})
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -148,7 +153,7 @@ def post_json(url, body, headers, timeout=120):
 
 def gemini_models(key):
     """Preferred model names first, then any text 'flash' model the key can use (names change over time)."""
-    wanted = [m.strip() for m in (os.environ.get("GEMINI_MODEL") or "gemini-flash-latest,gemini-flash-lite-latest").split(",") if m.strip()]
+    wanted = [m.strip() for m in (os.environ.get("GEMINI_MODEL") or "gemini-flash-lite-latest,gemini-flash-latest").split(",") if m.strip()]
     try:
         req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
                                      headers={"x-goog-api-key": key})
@@ -156,8 +161,8 @@ def gemini_models(key):
             listed = json.loads(r.read().decode())["models"]
         names = [m["name"].split("/", 1)[1] for m in listed
                  if "generateContent" in m.get("supportedGenerationMethods", [])
-                 and "flash" in m["name"] and not re.search(r"image|tts|audio|live|thinking|exp|preview", m["name"])]
-        names.sort(key=lambda n: ("lite" in n, [-int(x) for x in re.findall(r"\d+", n)]))
+                 and "flash" in m["name"] and not re.search(r"image|tts|audio|live|thinking|robotics|computer", m["name"])]
+        names.sort(key=lambda n: ("lite" not in n, [-int(x) for x in re.findall(r"\d+", n)]))
         wanted += [n for n in names if n not in wanted][:3]
     except Exception as e:  # noqa: BLE001
         print(f"gemini model list failed: {str(e)[:160]}", file=sys.stderr)
@@ -173,7 +178,7 @@ def ask_gemini(prompt):
             try:
                 r = post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
                               {"contents": [{"parts": [{"text": prompt}]}],
-                               "generationConfig": {"temperature": 1.0, "responseMimeType": "application/json"}},
+                               "generationConfig": {"temperature": 0.9, "responseMimeType": "application/json"}},
                               {"x-goog-api-key": key})
                 return "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"]), f"gemini:{m}"
             except urllib.error.HTTPError as e:
@@ -233,6 +238,8 @@ def build_prompt(category, n, examples, angle):
 - सिर्फ़ देवनागरी हिंदी (आम बोलचाल की, जैसे उर्दू-हिंदी मिश्रित शब्द चलेंगे)। कोई अंग्रेज़ी शब्द, इमोजी, हैशटैग या नाम नहीं।
 - हर कोट 2 से 4 छोटी पंक्तियों में, पंक्तियाँ "\\n" से अलग। हर पंक्ति 30 अक्षरों से छोटी।
 - सबसे असरदार 1–3 शब्दों को *तारों* के बीच रखें, जैसे *सबसे अमीर* — सिर्फ़ एक जगह।
+- हर कोट अपने आप में पूरी, साफ़ और गहरी बात कहे — पढ़ते ही दिल को छू जाए। व्याकरण सही हो, बात अटपटी न लगे।
+- पंक्तियाँ अर्थ के हिसाब से तोड़ें; आख़िरी पंक्ति सिर्फ़ "होता है।" जैसी अधूरी न हो।
 - मौलिक हो: किसी मशहूर शायर/किताब/गाने की पंक्ति नहीं। सकारात्मक और सभ्य, किसी धर्म/जाति/व्यक्ति का अपमान नहीं, राजनीति नहीं।
 - {SCENE_RULE}
 
@@ -294,6 +301,7 @@ def top_up(category, target, order, max_calls=3):
 
 
 def main():
+    sys.stdout.reconfigure(line_buffering=True)
     ap = argparse.ArgumentParser()
     ap.add_argument("--category", action="append", help="category to top up (repeatable; default all)")
     ap.add_argument("--target", type=int, default=9, help="keep at least this many unused quotes per category")
