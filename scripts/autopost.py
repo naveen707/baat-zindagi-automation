@@ -22,6 +22,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import art  # noqa: E402  backgrounds drawn by code
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, features
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -373,16 +374,15 @@ def premade_any(category, key):
 
 
 def background_for(item, category, order, seed, no_network, first=True):
-    """Background for one quote. Bank quotes have their own pre-made image; new quotes try the
-    live sources (AI made for exactly this quote) and then reuse a same-mood pre-made image."""
+    """Background for one quote, without AI images (Instagram labels those "AI info"):
+    a real stock photo (Pixabay / Pexels) when a key is set, otherwise a background drawn by code.
+    AI sources (premade, pollinations) are used only if someone adds them to BG_ORDER on purpose."""
     for source in order:
         bg, src = None, None
-        if source == "premade":
-            if "idx" in item:
-                bg, src = bg_premade(category, item["idx"])
-            continue_live = "id" in item and not no_network and "pollinations" in order
-            if bg is None and not continue_live:
-                bg, src = premade_any(category, item["t"])
+        if source == "art":
+            bg, src = art.art_background(category, item["t"]), "art"
+        elif source == "premade":
+            bg, src = bg_premade(category, item["idx"]) if "idx" in item else premade_any(category, item["t"])
         elif no_network:
             continue
         elif source == "pexels":
@@ -393,10 +393,7 @@ def background_for(item, category, order, seed, no_network, first=True):
             bg, src = bg_pollinations(item["p"], seed, attempts=3 if first else 2)
         if bg is not None:
             return bg, src
-    bg, src = premade_any(category, item["t"])
-    if bg is not None:
-        return bg, src
-    return bg_gradient(*STYLE[category]["fallback"])
+    return art.art_background(category, item["t"]), "art"
 
 
 # ------------------------------------------------------------------ slot + state
@@ -433,9 +430,9 @@ def main():
     # Background sources, tried in order (repo variable BG_ORDER can change it):
     #   pexels       - free stock photo matched to the quote (needs PEXELS_API_KEY)
     #   pixabay      - free stock photo matched to the quote (needs PIXABAY_API_KEY)
-    #   premade      - AI background generated in advance (content/backgrounds/)
-    #   pollinations - AI background generated live (free, but often busy)
-    order = [x.strip() for x in (os.environ.get("BG_ORDER", "").strip() or "pexels,pixabay,premade,pollinations").split(",") if x.strip()]
+    #   art          - background drawn by code (always works, no AI label)
+    #   premade, pollinations - AI images: NOT used by default, Instagram tags them "AI info"
+    order = [x.strip() for x in (os.environ.get("BG_ORDER", "").strip() or "pixabay,pexels,art").split(",") if x.strip()]
     bgs = [background_for(it, category, order, seed + k, a.no_network, first=(k == 0)) for k, it in enumerate(items)]
     bg, src = bgs[0]
 
