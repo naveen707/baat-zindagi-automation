@@ -365,24 +365,6 @@
  ],
  "night": [
   {
-   "id": "20261213-554d3c05",
-   "t": "हर उलझन का जवाब\nसमय के पास है,\nअब *चैन* से सो जाओ।",
-   "p": "a glowing oil lamp on a stone ledge with soft candlelight flickering in the dark",
-   "by": "gemini:gemini-flash-lite-latest"
-  },
-  {
-   "id": "20261215-bdb953d9",
-   "t": "चाँद की ठंडक\nदिल में उतार लीजिए,\nअब सब *ईश्वर* पर छोड़िए।",
-   "p": "cinematic shot of a bright crescent moon shining softly through a window frame in a quiet Indian room at night",
-   "by": "gemini:gemini-3.5-flash-lite"
-  },
-  {
-   "id": "20261215-4705bc58",
-   "t": "तारे गिने बिना भी\nरात कट जाती है,\nजब *विश्वास* साथ हो।",
-   "p": "a starry night sky over a peaceful Indian village with a warm glow from a small earthen lamp",
-   "by": "gemini:gemini-3.5-flash-lite"
-  },
-  {
    "id": "20261215-d6b1b793",
    "t": "अंधेरे आसमान में\nरोशन तारे कहते हैं,\n*उम्मीद* कभी नहीं मरती।",
    "p": "a person sitting on a balcony looking at a vast star-filled night sky, silhouette view, warm tones",
