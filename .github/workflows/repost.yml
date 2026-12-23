@@ -1,0 +1,66 @@
+name: Repost 23 Dec
+# One-time: publishes the 6 posts of 23 Dec that failed because of the dead token.
+on: workflow_dispatch
+concurrency:
+  group: instagram-post
+permissions:
+  contents: write
+  actions: read
+jobs:
+  repost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
+      META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+      IG_USER_ID: ${{ vars.IG_USER_ID }}
+      EXPECTED_IG_USERNAME: baatzindgiki.official
+      GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - run: |
+          cat > /tmp/r.py <<'PY'
+          import json, os, subprocess, sys, time
+          from pathlib import Path
+          RUNS = {"06": 51208890614, "09": 51238291544, "12": 51266510094,
+                  "15": 51298493098, "18": 51332731656, "21": 51369532616}
+          CAT = {"06": "morning", "09": "motivation", "12": "lesson",
+                 "15": "family", "18": "shayari", "21": "night"}
+          REPO = os.environ["GITHUB_REPOSITORY"]
+          LED, FRESH = Path("content/post-slots.json"), Path("content/fresh.json")
+          def sh(*c, cwd=None):
+              return subprocess.run(c, cwd=cwd, check=True, text=True, stdout=subprocess.PIPE).stdout.strip()
+          def flat(s):
+              return " ".join(s.replace("*", "").split())
+          def load(p):
+              return json.loads(p.read_text(encoding="utf-8"))
+          M = Path("/tmp/media"); M.mkdir()
+          todo = [s for s in RUNS if load(LED).get(f"2026-12-23/{s}") != "published"]
+          for s in todo:
+              sh("gh", "run", "download", str(RUNS[s]), "-R", REPO, "-n", f"post-{s}-{RUNS[s]}", "-D", str(M / s))
+          sh("git", "config", "--global", "user.name", "github-actions[bot]")
+          sh("git", "config", "--global", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
+          sh("git", "init", "-q", cwd=M); sh("git", "add", ".", cwd=M); sh("git", "commit", "-qm", "media", cwd=M)
+          sh("git", "push", "-qf", f"https://x-access-token:{os.environ['GH_TOKEN']}@github.com/{REPO}.git",
+             "HEAD:refs/heads/media-repost", cwd=M)
+          base = f"https://raw.githubusercontent.com/{REPO}/{sh('git', 'rev-parse', 'HEAD', cwd=M)}"
+          for n, s in enumerate(todo):
+              if n: time.sleep(60)
+              cap, reel = M / s / "caption.txt", (M / s / "reel.mp4").exists()
+              print("Publishing", s, flush=True)
+              subprocess.run([sys.executable, "scripts/ig_publisher.py", "publish",
+                  "--image-url", f"{base}/{s}/post.jpg", "--video-url", f"{base}/{s}/reel.mp4" if reel else "",
+                  "--thumb-offset", "2200", "--caption-file", str(cap)], check=True)
+              led, fresh, text = load(LED), load(FRESH), flat(cap.read_text(encoding="utf-8"))
+              led[f"2026-12-23/{s}"] = "published"
+              # drop the used quotes, so the next days do not repeat them
+              fresh[CAT[s]] = [q for q in fresh[CAT[s]] if flat(q["t"]) not in text]
+              LED.write_text(json.dumps(led, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+              FRESH.write_text(json.dumps(fresh, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+              sh("git", "commit", "-qam", f"Published missed slot 2026-12-23/{s}")
+              sh("git", "pull", "-q", "--rebase", "origin", "main"); sh("git", "push", "-q", "origin", "HEAD:main")
+          PY
+          python3 /tmp/r.py
