@@ -140,6 +140,7 @@ def cmd_setup(_):
     info = debug_token(page_token)
     exp = info.get("expires_at", 0)
     print(f"Page token valid={info.get('is_valid')} expires_at={'never' if not exp else exp}")
+    print("Facebook Page posting: " + ("allowed" if "pages_manage_posts" in info.get("scopes", []) else "NOT allowed (pages_manage_posts missing)"))
     set_github_secret("FB_USER_TOKEN", long_user)
     set_github_secret("IG_PAGE_TOKEN", page_token)
     set_github_variable("IG_USER_ID", ig_id)
@@ -297,6 +298,53 @@ def cmd_publish(args):
     print(f"PUBLISHED media {media_id} {link}")
 
 
+def cmd_facebook(args):
+    """Post the same image or video on the Facebook Page linked to the Instagram account.
+
+    Stays off, without an error, until the token has the pages_manage_posts permission."""
+    token, ig_id = env("IG_PAGE_TOKEN"), env("IG_USER_ID")
+    scopes = set(debug_token(token).get("scopes", []))
+    if "pages_manage_posts" not in scopes:
+        print("::notice::Facebook Page posting is off: the token has no pages_manage_posts permission.")
+        return
+    page = graph("GET", "me", token, fields="id,name,instagram_business_account{id}")
+    if (page.get("instagram_business_account") or {}).get("id") != ig_id:
+        die(f"Page '{page.get('name')}' is not the one linked to the expected Instagram account. Aborting.")
+    print(f"Facebook Page OK: {page['name']} ({page['id']})")
+    caption = Path(args.caption_file).read_text(encoding="utf-8").strip()
+    if args.dry_run:
+        print("DRY RUN: Facebook Page and permission are fine. Nothing was posted.")
+        return
+    if not args.video_url:
+        res = graph("POST", f"{page['id']}/photos", token, url=args.image_url, message=caption)
+        print(f"PUBLISHED on Facebook: photo {res.get('post_id') or res['id']}")
+        return
+    start = graph("POST", f"{page['id']}/video_reels", token, upload_phase="start")
+    vid, up = start["video_id"], start["upload_url"]
+    if not os.environ.get("GRAPH_BASE") and not up.startswith("https://rupload.facebook.com/"):
+        die("Unexpected Facebook upload address.")
+    req = urllib.request.Request(up, data=b"", method="POST",
+                                 headers={"Authorization": f"OAuth {token}", "file_url": args.video_url})
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            r.read()
+    except urllib.error.HTTPError as e:
+        die(f"Facebook video upload failed ({e.code}): {e.read()[:300]!r}")
+    graph("POST", f"{page['id']}/video_reels", token, upload_phase="finish", video_id=vid,
+          video_state="PUBLISHED", description=caption)
+    for _ in range(40):                       # Facebook processes the video after accepting it
+        st = graph("GET", vid, token, fields="status").get("status", {})
+        phase = (st.get("publishing_phase") or {}).get("status")
+        print(f"Facebook reel {vid}: {st.get('video_status')} / publishing {phase}")
+        if st.get("video_status") == "error" or phase == "error":
+            die(f"Facebook rejected the video: {json.dumps(st)[:300]}")
+        if phase == "complete" or st.get("video_status") == "ready":
+            print(f"PUBLISHED on Facebook: reel {vid}")
+            return
+        time.sleep(10)
+    print("::warning::Facebook accepted the video but is still processing it.")
+
+
 def cmd_story(args):
     """Share an already-hosted MP4 to the account's Instagram Story (24 hours)."""
     token, ig_id = env("IG_PAGE_TOKEN"), env("IG_USER_ID")
@@ -328,12 +376,17 @@ def main():
     pb.add_argument("--thumb-offset", type=int, default=4000, help="Reel cover frame, in ms")
     pb.add_argument("--caption-file", required=True)
     pb.add_argument("--dry-run", action="store_true")
+    pf = sub.add_parser("facebook")
+    pf.add_argument("--image-url", default="")
+    pf.add_argument("--video-url", default="")
+    pf.add_argument("--caption-file", required=True)
+    pf.add_argument("--dry-run", action="store_true")
     ps = sub.add_parser("story")
     ps.add_argument("--video-url", required=True)
     ps.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
     {"setup": cmd_setup, "refresh": cmd_refresh, "check": cmd_check, "post": cmd_post,
-     "publish": cmd_publish, "story": cmd_story}[args.cmd](args)
+     "publish": cmd_publish, "story": cmd_story, "facebook": cmd_facebook}[args.cmd](args)
 
 
 if __name__ == "__main__":
