@@ -3,7 +3,7 @@
 render the Hindi text on it, and write out/post.jpg + out/caption.txt.
 
 Slots (IST): 06 morning(bhakti) | 0730 motivation | 09 motivation | 12 lesson | 1330 family | 15 family |
-             18 shayari | 1930 shayari | 21 night(bhakti)      (1630 = story video, made by daily_story.py)
+             18 shayari | 1930 shayari | 21 night(bhakti)      (17 = story video, made by daily_story.py)
 
 Background sources, tried in order (all free):
   1. Pollinations.ai text-to-image (no account needed)
