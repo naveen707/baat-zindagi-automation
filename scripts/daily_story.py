@@ -55,14 +55,25 @@ def hindi(t):
     return bool(let) and sum("ऀ" <= c <= "ॿ" for c in let) / len(let) > .98
 
 
+NUKTA = {"फोन": "फ़ोन", "आवाज": "आवाज़", "जिंदगी": "ज़िंदगी", "जिम्मेदारी": "ज़िम्मेदारी", "खुश": "ख़ुश", "खुशी": "ख़ुशी", "जरूरत": "ज़रूरत", "जरूर": "ज़रूर",
+         "रोज": "रोज़", "मेज": "मेज़", "दरवाजा": "दरवाज़ा", "दरवाजे": "दरवाज़े", "खरीदा": "ख़रीदा", "खरीद": "ख़रीद", "गरीब": "ग़रीब", "इंतजार": "इंतज़ार", "फर्क": "फ़र्क"}
+
+
+def nukta(t):
+    """The voice needs the dots (फ़, ज़) to say these words properly."""
+    return re.sub(r"[ऀ-ॣ]+", lambda m: NUKTA.get(m.group(0), m.group(0)), t)
+
+
 def tidy(s):
     """Repair small, harmless mistakes instead of rejecting the whole story."""
     s = {k: s.get(k) for k in ("title", "voice", "hook_caption", "scenes", "moral")}
     s["voice"] = s["voice"] if s["voice"] in ("male", "female") else "male"
     for k in ("title", "moral", "hook_caption"):
         s[k] = re.sub(r"\s+", " ", str(s[k] or "").replace("॥", "")).strip(' "।' if k == "title" else ' "')
+        s[k] = nukta(s[k])
     for sc in s["scenes"] or []:
         sc["say"] = re.sub(r"\s+", " ", re.sub(r"[\"'“”‘’\-–—:;]", " ", str(sc.get("say", "")))).strip()
+        sc["say"] = nukta(sc["say"])
         if sc["say"] and sc["say"][-1] not in "।!?…":
             sc["say"] += "।"
         if sc.get("fx") not in FX or (sc["fx"] == "rain" and sc.get("set") not in D.OUTDOOR):
@@ -73,6 +84,8 @@ def tidy(s):
             if a.get("prop") is not None:
                 p = [x if x in D.PROPS else None for x in pair(a["prop"])]
                 a["prop"] = p if any(p) else None
+            if "phone" in pair(a.get("act")):          # a phone call needs a phone in the hand
+                a["prop"] = ["phone" if x == "phone" else p for x, p in zip(pair(a["act"]), pair(a.get("prop")))]
             for k in ("at", "face"):
                 a.pop(k, None)
             if "hug" in pair(a.get("act")) and len(sc["cast"]) != 2:
@@ -108,8 +121,8 @@ def check(s, past):
                 v = pair(a.get(k))
                 if len(v) != 2 or any(q not in ok for q in v):
                     return f"scene {i}: unknown {k} {a.get(k)}"
-    if len({(x["set"], x["time"]) for x in sc}) < 2:
-        return "only one place"
+    if len({x["set"] for x in sc}) < 2:
+        return "सब दृश्य एक ही जगह हैं; कम से कम 2-3 अलग set चाहिए"
     n = sum(len(x["say"]) for x in sc) + len(s["moral"])
     if not 300 <= n <= 480:
         return f"narration is {n} characters, needs 330-440"
@@ -146,6 +159,7 @@ def prompt(theme, past, example, why):
 - fx (कभी-कभी): rain (सिर्फ़ बाहर), hearts, sparkles
 - shot: "close" (सिर्फ़ जब दृश्य में एक ही व्यक्ति हो, भावुक पल)
 - act, mood, prop को दो मानों की सूची भी दे सकते हैं: [दृश्य का पहला आधा, दूसरा आधा]। hug के लिए दोनों लोगों का act hug हो। carry के साथ prop load हो।
+- कम से कम 3 अलग set इस्तेमाल करें, ताकि वीडियो एक ही कमरे में न अटके (जैसे office, street, park, village से शुरू होकर home तक)।
 - cast का पहला व्यक्ति बाईं ओर खड़ा होता है, दूसरा दाईं ओर, आमने-सामने।
 - voice: "female" अगर कहानी माँ, दादी या बेटी की हो, वरना "male"।
 
