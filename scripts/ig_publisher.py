@@ -297,6 +297,23 @@ def cmd_publish(args):
     print(f"PUBLISHED media {media_id} {link}")
 
 
+def cmd_story(args):
+    """Share an already-hosted MP4 to the account's Instagram Story (24 hours)."""
+    token, ig_id = env("IG_PAGE_TOKEN"), env("IG_USER_ID")
+    verify_account(token, ig_id)
+    used, total = publishing_quota(token, ig_id)
+    if used >= total:
+        die("Daily publishing limit reached.")
+    cid = graph("POST", f"{ig_id}/media", token, media_type="STORIES", video_url=args.video_url)["id"]
+    print(f"Created unpublished Story container {cid}")
+    wait_for_container(token, cid, timeout=600)
+    if args.dry_run:
+        print("DRY RUN: Story accepted by Instagram; stopped before media_publish. Nothing was posted.")
+        return
+    media_id = graph("POST", f"{ig_id}/media_publish", token, creation_id=cid)["id"]
+    print(f"PUBLISHED Story {media_id}")
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -311,9 +328,12 @@ def main():
     pb.add_argument("--thumb-offset", type=int, default=4000, help="Reel cover frame, in ms")
     pb.add_argument("--caption-file", required=True)
     pb.add_argument("--dry-run", action="store_true")
+    ps = sub.add_parser("story")
+    ps.add_argument("--video-url", required=True)
+    ps.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
     {"setup": cmd_setup, "refresh": cmd_refresh, "check": cmd_check, "post": cmd_post,
-     "publish": cmd_publish}[args.cmd](args)
+     "publish": cmd_publish, "story": cmd_story}[args.cmd](args)
 
 
 if __name__ == "__main__":
