@@ -1,6 +1,6 @@
 name: Daily Instagram post
 
-# 9 posts: 06:00, 07:30, 09:00, 12:00, 13:30, 15:00, 18:00, 19:30, 21:00 IST.
+# 6 posts: 06:00, 09:00, 12:00, 15:00, 18:00, 21:00 IST.
 # 1 cartoon story video: 17:00 IST (slot 17, scripts/daily_story.py).
 # cron-job.org starts each slot on time; these are the backups (on time, +12 and +27 minutes).
 on:
@@ -14,16 +14,13 @@ on:
     - cron: "30,42,57 9 * * *"
     - cron: "30,42,57 12 * * *"
     - cron: "30,42,57 15 * * *"
-    - cron: "0,12,27 2 * * *"     # 07:30 IST
-    - cron: "0,12,27 8 * * *"     # 13:30 IST
     - cron: "30,42,57 11 * * *"   # 17:00 IST story video
-    - cron: "0,12,27 14 * * *"    # 19:30 IST
   workflow_dispatch:
     inputs:
       slot:
         description: "Which slot to run (auto = nearest to now)"
         type: choice
-        options: [auto, "06", "0730", "09", "12", "1330", "15", "17", "18", "1930", "21", "extra-story"]
+        options: [auto, "06", "09", "12", "15", "17", "18", "21", "extra-story"]
         default: auto
       mode:
         description: "dry-run = test; publish = post now (needs PUBLISH_ENABLED=true)"
@@ -82,7 +79,7 @@ jobs:
 
           ist = ZoneInfo("Asia/Kolkata")
           cron_to_slot = {"30,42,57 0 * * *":"06","30,42,57 3 * * *":"09","30,42,57 6 * * *":"12","30,42,57 9 * * *":"15","30,42,57 12 * * *":"18","30,42,57 15 * * *":"21",
-                          "0,12,27 2 * * *":"0730","0,12,27 8 * * *":"1330","30,42,57 11 * * *":"17","0,12,27 14 * * *":"1930"}
+                          "30,42,57 11 * * *":"17"}
           def at(s):                      # minutes after midnight
               return int(s[:2]) * 60 + int(s[2:] or 0)
           now = datetime.now(ist)

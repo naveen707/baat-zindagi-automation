@@ -2,8 +2,7 @@
 """Generate the next post for a time slot: pick a quote, fetch a matching AI background,
 render the Hindi text on it, and write out/post.jpg + out/caption.txt.
 
-Slots (IST): 06 morning(bhakti) | 0730 motivation | 09 motivation | 12 lesson | 1330 family | 15 family |
-             18 shayari | 1930 shayari | 21 night(bhakti)      (17 = story video, made by daily_story.py)
+Slots (IST): 06 morning(bhakti) | 09 motivation | 12 lesson | 15 family | 18 shayari | 21 night(bhakti)      (17 = story video, made by daily_story.py)
 
 Background sources, tried in order (all free):
   1. Pollinations.ai text-to-image (no account needed)
@@ -33,8 +32,8 @@ STATE = ROOT / "content" / "state.json"
 W, H = 1080, 1350
 IST = timezone(timedelta(hours=5, minutes=30))
 
-SLOTS = {"06": "morning", "0730": "motivation", "09": "motivation", "12": "lesson", "1330": "family", "15": "family",
-         "18": "shayari", "1930": "shayari", "21": "night"}
+SLOTS = {"06": "morning", "09": "motivation", "12": "lesson", "15": "family",
+         "18": "shayari", "21": "night"}
 
 STYLE = {
     "morning":    {"header": "॥ शुभ प्रभात ॥", "hl": "#FFC93C", "pos": "top",
