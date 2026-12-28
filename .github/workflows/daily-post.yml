@@ -278,6 +278,15 @@ jobs:
           DRY="--dry-run"; [ "$LIVE" = "true" ] && DRY=""
           python scripts/ig_publisher.py story --video-url "${{ steps.host.outputs.video_url }}" $DRY
 
+      - name: Post it on the Facebook Page too
+        # Runs after Instagram is posted and recorded. Off until the token has pages_manage_posts.
+        if: steps.slot.outputs.eligible == 'true'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          DRY="--dry-run"; [ "$LIVE" = "true" ] && DRY=""
+          python scripts/ig_publisher.py facebook --image-url "${{ steps.host.outputs.url }}" --video-url "${{ steps.host.outputs.video_url }}" --caption-file out/caption.txt $DRY
+
       - name: Write new quotes for this category
         # Keeps about 3 days of brand-new quotes in stock (scripts/gen_quotes.py). Never affects the post.
         if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot != '17'
