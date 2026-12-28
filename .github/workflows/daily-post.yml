@@ -1,7 +1,7 @@
 name: Daily Instagram post
 
 # 9 posts: 06:00, 07:30, 09:00, 12:00, 13:30, 15:00, 18:00, 19:30, 21:00 IST.
-# 1 cartoon story video: 16:30 IST (slot 1630, scripts/daily_story.py).
+# 1 cartoon story video: 17:00 IST (slot 17, scripts/daily_story.py).
 # cron-job.org starts each slot on time; these are the backups (on time, +12 and +27 minutes).
 on:
   schedule:
@@ -16,14 +16,14 @@ on:
     - cron: "30,42,57 15 * * *"
     - cron: "0,12,27 2 * * *"     # 07:30 IST
     - cron: "0,12,27 8 * * *"     # 13:30 IST
-    - cron: "0,12,27 11 * * *"    # 16:30 IST story video
+    - cron: "30,42,57 11 * * *"   # 17:00 IST story video
     - cron: "0,12,27 14 * * *"    # 19:30 IST
   workflow_dispatch:
     inputs:
       slot:
         description: "Which slot to run (auto = nearest to now)"
         type: choice
-        options: [auto, "06", "0730", "09", "12", "1330", "15", "1630", "18", "1930", "21"]
+        options: [auto, "06", "0730", "09", "12", "1330", "15", "17", "18", "1930", "21"]
         default: auto
       mode:
         description: "dry-run = test; publish = post now (needs PUBLISH_ENABLED=true)"
@@ -82,7 +82,7 @@ jobs:
 
           ist = ZoneInfo("Asia/Kolkata")
           cron_to_slot = {"30,42,57 0 * * *":"06","30,42,57 3 * * *":"09","30,42,57 6 * * *":"12","30,42,57 9 * * *":"15","30,42,57 12 * * *":"18","30,42,57 15 * * *":"21",
-                          "0,12,27 2 * * *":"0730","0,12,27 8 * * *":"1330","0,12,27 11 * * *":"1630","0,12,27 14 * * *":"1930"}
+                          "0,12,27 2 * * *":"0730","0,12,27 8 * * *":"1330","30,42,57 11 * * *":"17","0,12,27 14 * * *":"1930"}
           def at(s):                      # minutes after midnight
               return int(s[:2]) * 60 + int(s[2:] or 0)
           now = datetime.now(ist)
@@ -137,14 +137,14 @@ jobs:
           command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null
 
       - name: Keep the Hindi voice between runs (story video)
-        if: steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot == '1630'
+        if: steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot == '17'
         uses: actions/cache@v4
         with:
           path: .voice
           key: kokoro-v1.0-int8
 
       - name: Install the story video tools
-        if: steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot == '1630'
+        if: steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot == '17'
         run: |
           sudo apt-get install -y -qq libcairo2 > /dev/null
           pip install -q cairocffi==1.7.1 kokoro-onnx==0.7.0
@@ -154,7 +154,7 @@ jobs:
         id: gen
         run: |
           ADV=""; [ "$LIVE" = "true" ] && ADV="--advance"
-          if [ "${{ steps.slot.outputs.slot }}" = "1630" ]; then
+          if [ "${{ steps.slot.outputs.slot }}" = "17" ]; then
             python scripts/daily_story.py --out out $ADV
           else
             python scripts/autopost.py --slot "${{ steps.slot.outputs.slot }}" --out out $ADV
@@ -259,7 +259,7 @@ jobs:
 
       - name: Write new quotes for this category
         # Keeps about 3 days of brand-new quotes in stock (scripts/gen_quotes.py). Never affects the post.
-        if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot != '1630'
+        if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot != '17'
         continue-on-error: true
         timeout-minutes: 9
         run: |

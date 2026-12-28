@@ -257,7 +257,7 @@ def main():
     gh = os.environ.get("GITHUB_OUTPUT")
     if gh:
         with open(gh, "a") as fh:
-            fh.write(f"slot=1630\ncategory=story\nbackground=story\nkind=reel\nthumb={thumb}\n")
+            fh.write(f"slot=17\ncategory=story\nbackground=story\nkind=reel\nthumb={thumb}\n")
 
 
 if __name__ == "__main__":
