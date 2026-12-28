@@ -45,7 +45,10 @@ THEMES = [
 # ------------------------------------------------------------------ checks
 
 def pair(v):
-    return v if isinstance(v, list) else [v, v]
+    """Always exactly [first half, second half], whatever shape the AI used."""
+    if not isinstance(v, (list, tuple)):
+        return [v, v]
+    return [v[0], v[-1]] if v else [None, None]
 
 
 def hindi(t):
@@ -81,8 +84,10 @@ def tidy(s):
         if sc.get("shot") != "close" or len(sc.get("cast") or []) != 1:
             sc.pop("shot", None)
         for a in sc.get("cast") or []:
+            for k in ("act", "mood"):
+                a[k] = pair(a.get(k))
             if a.get("prop") is not None:
-                p = [x if x in D.PROPS else None for x in pair(a["prop"])]
+                p = [x if isinstance(x, str) and x in D.PROPS else None for x in pair(a["prop"])]
                 a["prop"] = p if any(p) else None
             if "phone" in pair(a.get("act")):          # a phone call needs a phone in the hand
                 a["prop"] = ["phone" if x == "phone" else p for x, p in zip(pair(a["act"]), pair(a.get("prop")))]

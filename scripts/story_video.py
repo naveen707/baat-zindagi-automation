@@ -206,7 +206,10 @@ class Captions:
 # ------------------------------------------------------------------ picture
 
 def as_list(v):
-    return v if isinstance(v, list) else [v, v]
+    """Always exactly [first half, second half], whatever shape the AI used."""
+    if not isinstance(v, (list, tuple)):
+        return [v, v]
+    return [v[0], v[-1]] if v else [None, None]
 
 
 def ease(k):
