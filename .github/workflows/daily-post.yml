@@ -257,6 +257,15 @@ jobs:
           done
           exit 1
 
+      - name: Share the story video to Instagram Stories too
+        # After the Reel is posted and recorded, so a Story problem can never cause a double post.
+        if: steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot == '17'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          DRY="--dry-run"; [ "$LIVE" = "true" ] && DRY=""
+          python scripts/ig_publisher.py story --video-url "${{ steps.host.outputs.video_url }}" $DRY
+
       - name: Write new quotes for this category
         # Keeps about 3 days of brand-new quotes in stock (scripts/gen_quotes.py). Never affects the post.
         if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot != '17'

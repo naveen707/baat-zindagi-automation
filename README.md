@@ -19,7 +19,7 @@ Made by **Naveen Saini**.
 |---|---|
 | 7:30 AM | हौसला — motivation |
 | 1:30 PM | रिश्तों की कदर — family |
-| 5:00 PM | 🎬 आज की कहानी — a new 40–45 s cartoon story video |
+| 5:00 PM | 🎬 आज की कहानी — a new 40–45 s cartoon story video (Reel + Instagram Story) |
 | 7:30 PM | दिल की बात — shayari |
 | 6:00 AM | ॥ शुभ प्रभात ॥ — good morning + devotional thought |
 | 9:00 AM | हौसला — motivation |
