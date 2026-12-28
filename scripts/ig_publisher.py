@@ -323,30 +323,19 @@ def cmd_facebook(args):
         res = graph("POST", f"{page['id']}/photos", token, url=args.image_url, message=caption)
         print(f"PUBLISHED on Facebook: photo {res.get('post_id') or res['id']}")
         return
-    start = graph("POST", f"{page['id']}/video_reels", token, upload_phase="start")
-    vid, up = start["video_id"], start["upload_url"]
-    if not os.environ.get("GRAPH_BASE") and not up.startswith("https://rupload.facebook.com/"):
-        die("Unexpected Facebook upload address.")
-    req = urllib.request.Request(up, data=b"", method="POST",
-                                 headers={"Authorization": f"OAuth {token}", "file_url": args.video_url})
+    import fb_backfill as fb                  # same upload code as the copy of old posts
+    secret = env("META_APP_SECRET")
+    data = fb.download(args.video_url)
     try:
-        with urllib.request.urlopen(req, timeout=180) as r:
-            r.read()
-    except urllib.error.HTTPError as e:
-        die(f"Facebook video upload failed ({e.code}): {e.read()[:300]!r}")
-    graph("POST", f"{page['id']}/video_reels", token, upload_phase="finish", video_id=vid,
-          video_state="PUBLISHED", description=caption)
-    for _ in range(40):                       # Facebook processes the video after accepting it
-        st = graph("GET", vid, token, fields="status").get("status", {})
-        phase = (st.get("publishing_phase") or {}).get("status")
-        print(f"Facebook reel {vid}: {st.get('video_status')} / publishing {phase}")
-        if st.get("video_status") == "error" or phase == "error":
-            die(f"Facebook rejected the video: {json.dumps(st)[:300]}")
-        if phase == "complete" or st.get("video_status") == "ready":
-            print(f"PUBLISHED on Facebook: reel {vid}")
-            return
-        time.sleep(10)
-    print("::warning::Facebook accepted the video but is still processing it.")
+        vid = fb.send_video("video_reels", page["id"], token, secret, data, video_state="PUBLISHED", description=caption)
+    except fb.FbError as e:
+        die(f"Facebook video failed: {e}")
+    print(f"PUBLISHED on Facebook: reel {vid}")
+    if args.story:
+        try:
+            print(f"PUBLISHED Facebook Story {fb.send_video('video_stories', page['id'], token, secret, data)}")
+        except fb.FbError as e:
+            die(f"Facebook Story failed (the post itself is up): {e}")
 
 
 def cmd_fb_setup(_):
@@ -402,6 +391,7 @@ def main():
     pf.add_argument("--video-url", default="")
     pf.add_argument("--caption-file", required=True)
     pf.add_argument("--dry-run", action="store_true")
+    pf.add_argument("--story", action="store_true", help="also share the video to the Page Story")
     sub.add_parser("fb-setup")
     ps = sub.add_parser("story")
     ps.add_argument("--video-url", required=True)

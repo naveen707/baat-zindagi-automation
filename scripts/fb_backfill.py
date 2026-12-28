@@ -95,20 +95,16 @@ def multipart(fields, name, data):
     return out + data + f"\r\n--{b}--\r\n".encode(), f"multipart/form-data; boundary={b}"
 
 
-def to_facebook(m, page):
-    tok, sec = os.environ["FB_PAGE_TOKEN"], os.environ["FB_PAGE_APP_SECRET"]
-    text = m.get("caption") or ""
-    data = download(m["media_url"])
-    if m["media_type"] == "IMAGE":
-        body, ct = multipart({"message": text}, "post.jpg", data)
-        r = call("POST", f"{page}/photos", tok, sec, body=body, ctype=ct)
-        return r.get("post_id") or r["id"]
-    st = call("POST", f"{page}/video_reels", tok, sec, upload_phase="start")
+def send_video(edge, page, tok, sec, data, **finish):
+    """edge = video_reels or video_stories. Sends the file itself, then publishes it and waits."""
+    st = call("POST", f"{page}/{edge}", tok, sec, upload_phase="start")
     if not os.environ.get("GRAPH_BASE") and not st["upload_url"].startswith("https://rupload.facebook.com/"):
         raise FbError("unexpected upload address")
     call("POST", st["upload_url"], tok, sec, body=data,
          headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(len(data)), "Content-Type": "application/octet-stream"})
-    call("POST", f"{page}/video_reels", tok, sec, upload_phase="finish", video_id=st["video_id"], video_state="PUBLISHED", description=text)
+    r = call("POST", f"{page}/{edge}", tok, sec, upload_phase="finish", video_id=st["video_id"], **finish)
+    if r.get("success") is False:
+        raise FbError(f"not accepted: {json.dumps(r)[:200]}")
     for _ in range(40):
         s = call("GET", st["video_id"], tok, sec, fields="status").get("status", {})
         phase = (s.get("publishing_phase") or {}).get("status")
@@ -118,6 +114,23 @@ def to_facebook(m, page):
             break
         time.sleep(8)
     return st["video_id"]
+
+
+def to_facebook(m, page, story=False):
+    tok, sec = os.environ["FB_PAGE_TOKEN"], os.environ["FB_PAGE_APP_SECRET"]
+    text = m.get("caption") or ""
+    data = download(m["media_url"])
+    if m["media_type"] == "IMAGE":
+        body, ct = multipart({"message": text}, "post.jpg", data)
+        r = call("POST", f"{page}/photos", tok, sec, body=body, ctype=ct)
+        return r.get("post_id") or r["id"]
+    vid = send_video("video_reels", page, tok, sec, data, video_state="PUBLISHED", description=text)
+    if story:
+        try:                                        # the post is already up: a Story problem must not stop the copy
+            print(f"FACEBOOK STORY {send_video('video_stories', page, tok, sec, data)}")
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning::Facebook Story failed: {str(e)[:250]}")
+    return vid
 
 
 def save(led, msg):
@@ -139,10 +152,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=2)
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--pick", default="", help="only these posts: Instagram link codes, comma separated")
+    ap.add_argument("--story", action="store_true", help="also share the videos to the Page's Story")
     a = ap.parse_args()
     led = json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else {}
     posts = instagram_posts()
     left = [m for m in posts if m["id"] not in led]
+    pick = [x.strip() for x in a.pick.split(",") if x.strip()]
+    if pick:
+        left = [m for m in left if any(f"/{c}/" in m["permalink"] for c in pick)]
     kinds = {}
     for m in left:
         kinds[m["media_type"]] = kinds.get(m["media_type"], 0) + 1
@@ -173,7 +191,7 @@ def main():
         led[m["id"]] = rec
         save(led, f"Facebook copy: claim {re.sub(r'.*/(p|reel)/', '', m['permalink']).strip('/')}")
         try:
-            rec["fb"] = to_facebook(m, page)
+            rec["fb"] = to_facebook(m, page, a.story)
         except Exception as e:  # noqa: BLE001
             rec["fb"], led["_paused"] = "failed", str(e)[:300]
             save(led, "Facebook copy: paused after an error")

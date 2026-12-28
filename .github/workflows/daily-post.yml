@@ -296,6 +296,7 @@ jobs:
           FB_PAGE_ID: "1506269325901569"
         run: |
           DRY="--dry-run"; [ "$LIVE" = "true" ] && DRY=""
+          [ "${{ steps.slot.outputs.slot }}" = "17" ] && DRY="$DRY --story"      # the daily story video
           python scripts/ig_publisher.py facebook --image-url "${{ steps.host.outputs.url }}" --video-url "${{ steps.host.outputs.video_url }}" --caption-file out/caption.txt $DRY
 
       - name: Write new quotes for this category

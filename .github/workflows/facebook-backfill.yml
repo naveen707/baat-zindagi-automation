@@ -10,6 +10,13 @@ on:
       count:
         description: "How many to copy now (0 = only count)"
         default: "0"
+      pick:
+        description: "Only these posts (Instagram link codes, comma separated)"
+        default: ""
+      story:
+        description: "Also share the videos to the Page Story"
+        type: boolean
+        default: false
 
 concurrency:
   group: facebook-backfill
@@ -30,6 +37,8 @@ jobs:
       FB_PAGE_APP_SECRET: ${{ secrets.FB_PAGE_APP_SECRET }}
       FB_PAGE_ID: "1506269325901569"
       GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
+      PICK: ${{ inputs.pick }}
+      STORY: ${{ inputs.story && '--story' || '' }}
       COUNT: ${{ github.event_name == 'schedule' && '2' || inputs.count }}
     steps:
       - uses: actions/checkout@v5
@@ -42,4 +51,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "$COUNT" = "0" ]; then python scripts/fb_backfill.py --list
-          else python scripts/fb_backfill.py --count "$COUNT"; fi
+          else python scripts/fb_backfill.py --count "$COUNT" --pick "$PICK" $STORY; fi
