@@ -1,0 +1,1075 @@
+[
+ {
+  "title": "पापा के फटे जूते",
+  "voice": "male",
+  "hook_caption": "पापा के जूते दो साल से फटे थे, पर उन्होंने किसी को बताया नहीं…",
+  "scenes": [
+   {
+    "set": "street",
+    "time": "day",
+    "say": "पापा के जूते दो साल से फटे हुए थे, पर उन्होंने किसी को बताया नहीं।",
+    "cast": [
+     {
+      "who": "father",
+      "act": "walk",
+      "mood": "neutral"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "evening",
+    "say": "बेटे ने नए जूते माँगे, तो पापा मुस्कुराकर बोले, कल ले आऊँगा।",
+    "cast": [
+     {
+      "who": "son",
+      "act": [
+       "talk",
+       "stand"
+      ],
+      "mood": [
+       "neutral",
+       "happy"
+      ]
+     },
+     {
+      "who": "father",
+      "act": [
+       "stand",
+       "talk"
+      ],
+      "mood": "neutral"
+     }
+    ]
+   },
+   {
+    "set": "shop",
+    "time": "day",
+    "say": "दुकान पर उन्होंने सिर्फ़ एक जोड़ी ख़रीदी, बेटे के लिए।",
+    "cast": [
+     {
+      "who": "father",
+      "act": "hold",
+      "mood": [
+       "neutral",
+       "happy"
+      ],
+      "prop": [
+       "money",
+       "shoes"
+      ]
+     },
+     {
+      "who": "shopkeeper",
+      "act": [
+       "stand",
+       "talk"
+      ],
+      "mood": "happy"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "day",
+    "say": "नए जूते देखकर बेटा ख़ुशी से उछल पड़ा।",
+    "fx": "sparkles",
+    "cast": [
+     {
+      "who": "son",
+      "act": "cheer",
+      "mood": "happy"
+     },
+     {
+      "who": "father",
+      "act": "give",
+      "mood": "happy",
+      "prop": "shoes"
+     }
+    ]
+   },
+   {
+    "set": "street",
+    "time": "evening",
+    "fx": "rain",
+    "say": "शाम को बारिश में उसने देखा, पापा के जूतों में पानी भर रहा था।",
+    "cast": [
+     {
+      "who": "son",
+      "act": "stand",
+      "mood": [
+       "surprised",
+       "sad"
+      ]
+     },
+     {
+      "who": "father",
+      "act": "walk",
+      "mood": "worried",
+      "prop": "umbrella"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "shot": "close",
+    "say": "उस रात बेटे ने चुपचाप अपनी गुल्लक तोड़ दी।",
+    "cast": [
+     {
+      "who": "son",
+      "act": "hold",
+      "mood": [
+       "sad",
+       "neutral"
+      ],
+      "prop": [
+       "piggybank",
+       "money"
+      ]
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "morning",
+    "fx": "hearts",
+    "say": "सुबह पापा के सामने नए जूते थे, और आँखों में आँसू।",
+    "cast": [
+     {
+      "who": "son",
+      "act": [
+       "give",
+       "hug"
+      ],
+      "mood": [
+       "happy",
+       "love"
+      ],
+      "prop": [
+       "shoes",
+       null
+      ]
+     },
+     {
+      "who": "father",
+      "act": [
+       "stand",
+       "hug"
+      ],
+      "mood": [
+       "surprised",
+       "cry"
+      ]
+     }
+    ]
+   }
+  ],
+  "moral": "पिता अपनी ज़रूरतें छुपा लेते हैं, ताकि हमारी पूरी हो सकें।"
+ },
+ {
+  "title": "माँ को भूख नहीं थी",
+  "voice": "female",
+  "hook_caption": "माँ हर रात कहती थी कि उसे भूख नहीं है, और बेटा हर बार मान लेता था…",
+  "scenes": [
+   {
+    "set": "home",
+    "time": "night",
+    "say": "माँ हर रात एक ही बात कहती थी, मुझे भूख नहीं है।",
+    "cast": [
+     {
+      "who": "mother",
+      "act": "talk",
+      "mood": "happy",
+      "prop": "food"
+     },
+     {
+      "who": "son",
+      "act": "stand",
+      "mood": "neutral"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "say": "बेटा मज़े से खाता और माँ उसे देखकर मुस्कुराती रहती।",
+    "cast": [
+     {
+      "who": "son",
+      "act": "eat",
+      "mood": "happy",
+      "prop": "food"
+     },
+     {
+      "who": "mother",
+      "act": "stand",
+      "mood": "love"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "say": "एक रात बेटे की नींद खुली, रसोई से हल्की आवाज़ आ रही थी।",
+    "cast": [
+     {
+      "who": "son",
+      "act": [
+       "stand",
+       "walk"
+      ],
+      "mood": [
+       "surprised",
+       "worried"
+      ]
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "say": "माँ अकेली बैठी सूखी रोटी पानी के साथ खा रही थी।",
+    "shot": "close",
+    "cast": [
+     {
+      "who": "mother",
+      "act": "sit_sad",
+      "mood": "sad",
+      "prop": "water"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "say": "बेटा कुछ बोल नहीं पाया, बस उसकी आँखें भर आईं।",
+    "shot": "close",
+    "cast": [
+     {
+      "who": "son",
+      "act": "cry",
+      "mood": "cry"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "evening",
+    "say": "अगले दिन उसने अपनी थाली माँ के आगे रख दी।",
+    "cast": [
+     {
+      "who": "son",
+      "act": "give",
+      "mood": "happy",
+      "prop": "food"
+     },
+     {
+      "who": "mother",
+      "act": "stand",
+      "mood": [
+       "surprised",
+       "love"
+      ]
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "evening",
+    "say": "और बोला, आज से हम दोनों आधा आधा खाएँगे।",
+    "fx": "hearts",
+    "cast": [
+     {
+      "who": "son",
+      "act": [
+       "talk",
+       "hug"
+      ],
+      "mood": [
+       "happy",
+       "love"
+      ]
+     },
+     {
+      "who": "mother",
+      "act": [
+       "stand",
+       "hug"
+      ],
+      "mood": [
+       "cry",
+       "cry"
+      ]
+     }
+    ]
+   }
+  ],
+  "moral": "माँ का सबसे बड़ा झूठ यही होता है, कि मुझे भूख नहीं है।"
+ },
+ {
+  "title": "आम का पेड़",
+  "voice": "male",
+  "hook_caption": "सब उस बूढ़े पर हँसे, जिसने ऐसा पेड़ लगाया जिसके फल वो कभी नहीं खा पाता…",
+  "scenes": [
+   {
+    "set": "village",
+    "time": "morning",
+    "say": "सत्तर साल के दादाजी आँगन में आम का पौधा लगा रहे थे।",
+    "cast": [
+     {
+      "who": "grandfather",
+      "act": "hold",
+      "mood": "happy",
+      "prop": "sapling"
+     }
+    ]
+   },
+   {
+    "set": "village",
+    "time": "day",
+    "say": "एक लड़का हँसकर बोला, इसके फल आप कब खाएँगे?",
+    "cast": [
+     {
+      "who": "young_man",
+      "act": "talk",
+      "mood": "happy"
+     },
+     {
+      "who": "grandfather",
+      "act": "stand",
+      "mood": "neutral",
+      "prop": "sapling"
+     }
+    ]
+   },
+   {
+    "set": "village",
+    "time": "day",
+    "say": "दादाजी बोले, मैंने भी दूसरों के लगाए पेड़ों के आम खाए हैं।",
+    "cast": [
+     {
+      "who": "young_man",
+      "act": "stand",
+      "mood": [
+       "neutral",
+       "surprised"
+      ]
+     },
+     {
+      "who": "grandfather",
+      "act": "talk",
+      "mood": "happy"
+     }
+    ]
+   },
+   {
+    "set": "village",
+    "time": "evening",
+    "say": "वो रोज़ उस पौधे को अपने हाथों से पानी देते रहे।",
+    "cast": [
+     {
+      "who": "grandfather",
+      "act": "give",
+      "mood": "happy",
+      "prop": "water"
+     }
+    ]
+   },
+   {
+    "set": "park",
+    "time": "day",
+    "say": "साल बीत गए, और वो पौधा बड़ा सा पेड़ बन गया।",
+    "fx": "sparkles",
+    "cast": [
+     {
+      "who": "daughter",
+      "act": "cheer",
+      "mood": "happy"
+     },
+     {
+      "who": "son",
+      "act": "cheer",
+      "mood": "happy"
+     }
+    ]
+   },
+   {
+    "set": "park",
+    "time": "day",
+    "say": "अब उसकी छाँव में पूरे गाँव के बच्चे खेलते हैं।",
+    "cast": [
+     {
+      "who": "schoolboy",
+      "act": "wave",
+      "mood": "happy"
+     },
+     {
+      "who": "schoolgirl",
+      "act": "cheer",
+      "mood": "happy"
+     }
+    ]
+   },
+   {
+    "set": "park",
+    "time": "evening",
+    "say": "वही लड़का आज वहाँ एक नया पौधा लगा रहा था।",
+    "cast": [
+     {
+      "who": "young_man",
+      "act": "hold",
+      "mood": "love",
+      "prop": "sapling"
+     }
+    ]
+   }
+  ],
+  "moral": "कुछ काम अपने लिए नहीं, आने वाले कल के लिए किए जाते हैं।"
+ },
+ {
+  "title": "सफ़ाई वाले काका",
+  "voice": "male",
+  "hook_caption": "जिस काका को कोई नमस्ते तक नहीं करता था, एक दिन पूरा स्कूल उनके लिए खड़ा हुआ…",
+  "scenes": [
+   {
+    "set": "school",
+    "time": "morning",
+    "say": "काका रोज़ स्कूल साफ़ करते, पर कोई उन्हें नमस्ते नहीं करता था।",
+    "cast": [
+     {
+      "who": "poor_man",
+      "act": "work",
+      "mood": "neutral",
+      "prop": "broom"
+     }
+    ]
+   },
+   {
+    "set": "school",
+    "time": "day",
+    "say": "सिर्फ़ एक बच्ची रोज़ उन्हें फूल देकर नमस्ते करती थी।",
+    "cast": [
+     {
+      "who": "schoolgirl",
+      "act": "give",
+      "mood": "happy",
+      "prop": "flower"
+     },
+     {
+      "who": "poor_man",
+      "act": "stand",
+      "mood": [
+       "surprised",
+       "happy"
+      ]
+     }
+    ]
+   },
+   {
+    "set": "school",
+    "time": "day",
+    "say": "एक दिन काका नहीं आए, और किसी ने ध्यान भी नहीं दिया।",
+    "cast": [
+     {
+      "who": "schoolgirl",
+      "act": "stand",
+      "mood": [
+       "neutral",
+       "worried"
+      ]
+     }
+    ]
+   },
+   {
+    "set": "village",
+    "time": "evening",
+    "say": "बच्ची अपनी टीचर को लेकर उनके घर पहुँच गई।",
+    "cast": [
+     {
+      "who": "schoolgirl",
+      "act": "talk",
+      "mood": "worried"
+     },
+     {
+      "who": "teacher",
+      "act": "stand",
+      "mood": "worried"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "evening",
+    "say": "काका बीमार थे, फिर भी स्कूल की चिंता कर रहे थे।",
+    "cast": [
+     {
+      "who": "teacher",
+      "act": "give",
+      "mood": "worried",
+      "prop": "medicine"
+     },
+     {
+      "who": "poor_man",
+      "act": "sit_sad",
+      "mood": "sad"
+     }
+    ]
+   },
+   {
+    "set": "school",
+    "time": "morning",
+    "say": "जब वो लौटे, तो पूरी क्लास उनके लिए खड़ी थी।",
+    "fx": "sparkles",
+    "cast": [
+     {
+      "who": "schoolboy",
+      "act": "cheer",
+      "mood": "happy"
+     },
+     {
+      "who": "schoolgirl",
+      "act": "wave",
+      "mood": "happy"
+     },
+     {
+      "who": "poor_man",
+      "act": "stand",
+      "mood": [
+       "surprised",
+       "cry"
+      ]
+     }
+    ]
+   },
+   {
+    "set": "school",
+    "time": "day",
+    "say": "उस दिन से हर सुबह सबसे पहली नमस्ते काका को मिलती है।",
+    "fx": "hearts",
+    "cast": [
+     {
+      "who": "schoolgirl",
+      "act": "pray",
+      "mood": "happy"
+     },
+     {
+      "who": "poor_man",
+      "act": "pray",
+      "mood": "love"
+     }
+    ]
+   }
+  ],
+  "moral": "इज़्ज़त काम देखकर नहीं, इंसान देखकर दी जाती है।"
+ },
+ {
+  "title": "पहली कमाई",
+  "voice": "male",
+  "hook_caption": "पहली तनख़्वाह मिली तो बेटे ने कुछ ऐसा किया कि पापा कुछ बोल नहीं पाए…",
+  "scenes": [
+   {
+    "set": "office",
+    "time": "day",
+    "say": "रवि को आज अपनी ज़िंदगी की पहली तनख़्वाह मिली थी।",
+    "cast": [
+     {
+      "who": "young_man",
+      "act": [
+       "hold",
+       "cheer"
+      ],
+      "mood": "happy",
+      "prop": "money"
+     }
+    ]
+   },
+   {
+    "set": "street",
+    "time": "evening",
+    "say": "दोस्तों ने पार्टी माँगी, पर उसने कहा, पहले एक ज़रूरी काम है।",
+    "cast": [
+     {
+      "who": "young_man",
+      "act": "talk",
+      "mood": "happy"
+     },
+     {
+      "who": "young_woman",
+      "act": "stand",
+      "mood": [
+       "happy",
+       "surprised"
+      ]
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "evening",
+    "say": "घर पर पापा उसी पुरानी कुर्सी पर थके हुए बैठे थे।",
+    "cast": [
+     {
+      "who": "father",
+      "act": "sit_sad",
+      "mood": "sad"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "evening",
+    "say": "रवि ने एक छोटा सा डिब्बा उनके हाथ में रख दिया।",
+    "cast": [
+     {
+      "who": "young_man",
+      "act": "give",
+      "mood": "happy",
+      "prop": "gift"
+     },
+     {
+      "who": "father",
+      "act": "stand",
+      "mood": "surprised"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "evening",
+    "say": "अंदर वही घड़ी थी, जो पापा ने उसकी फ़ीस के लिए बेची थी।",
+    "shot": "close",
+    "cast": [
+     {
+      "who": "father",
+      "act": "hold",
+      "mood": [
+       "surprised",
+       "cry"
+      ],
+      "prop": "gift"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "say": "पापा ने काँपती आवाज़ में पूछा, तुझे याद था बेटा?",
+    "cast": [
+     {
+      "who": "young_man",
+      "act": "stand",
+      "mood": "love"
+     },
+     {
+      "who": "father",
+      "act": "talk",
+      "mood": "cry"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "say": "रवि ने पैर छुए और बोला, मैं कुछ नहीं भूला पापा।",
+    "fx": "hearts",
+    "cast": [
+     {
+      "who": "young_man",
+      "act": [
+       "touch_feet",
+       "hug"
+      ],
+      "mood": [
+       "neutral",
+       "love"
+      ]
+     },
+     {
+      "who": "father",
+      "act": [
+       "stand",
+       "hug"
+      ],
+      "mood": "cry"
+     }
+    ]
+   }
+  ],
+  "moral": "माँ बाप को महँगे तोहफ़े नहीं, थोड़ा सा याद रखना चाहिए।"
+ },
+ {
+  "title": "आख़िरी चिट्ठी",
+  "voice": "female",
+  "hook_caption": "दादी रोज़ दरवाज़े पर बैठकर एक चिट्ठी का इंतज़ार करती थीं…",
+  "scenes": [
+   {
+    "set": "village",
+    "time": "morning",
+    "say": "दादी रोज़ सुबह दरवाज़े पर बैठकर बेटे की राह देखती थीं।",
+    "cast": [
+     {
+      "who": "grandmother",
+      "act": "sit_sad",
+      "mood": "sad"
+     }
+    ]
+   },
+   {
+    "set": "office",
+    "time": "day",
+    "say": "शहर में बेटा हर बार कहता, अगले महीने ज़रूर आऊँगा।",
+    "cast": [
+     {
+      "who": "rich_man",
+      "act": "phone",
+      "mood": "neutral",
+      "prop": "phone"
+     }
+    ]
+   },
+   {
+    "set": "office",
+    "time": "evening",
+    "say": "एक दिन उसे एक चिट्ठी मिली, लिखावट काँप रही थी।",
+    "cast": [
+     {
+      "who": "rich_man",
+      "act": "hold",
+      "mood": [
+       "surprised",
+       "worried"
+      ],
+      "prop": "letter"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "say": "लिखा था, बेटा पैसे मत भेजना, बस एक बार आ जाना।",
+    "shot": "close",
+    "cast": [
+     {
+      "who": "grandmother",
+      "act": "study",
+      "mood": "sad"
+     }
+    ]
+   },
+   {
+    "set": "station",
+    "time": "night",
+    "say": "उसने सब काम छोड़ा और उसी रात गाँव के लिए निकल पड़ा।",
+    "cast": [
+     {
+      "who": "rich_man",
+      "act": "walk",
+      "mood": "worried"
+     }
+    ]
+   },
+   {
+    "set": "village",
+    "time": "morning",
+    "say": "सुबह दरवाज़े पर वही बूढ़ी आँखें उसका इंतज़ार कर रही थीं।",
+    "cast": [
+     {
+      "who": "rich_man",
+      "act": "walk",
+      "mood": "cry"
+     },
+     {
+      "who": "grandmother",
+      "act": "stand",
+      "mood": "surprised"
+     }
+    ]
+   },
+   {
+    "set": "village",
+    "time": "morning",
+    "say": "दादी बस इतना बोलीं, तूने खाना खाया कि नहीं?",
+    "fx": "hearts",
+    "cast": [
+     {
+      "who": "rich_man",
+      "act": "hug",
+      "mood": "cry"
+     },
+     {
+      "who": "grandmother",
+      "act": "hug",
+      "mood": "love"
+     }
+    ]
+   }
+  ],
+  "moral": "अपनों को वक़्त दीजिए, इंतज़ार की भी एक उम्र होती है।"
+ },
+ {
+  "title": "खोया हुआ बटुआ",
+  "voice": "male",
+  "hook_caption": "ग़रीब लड़के को पैसों से भरा बटुआ मिला, और घर में माँ बीमार थी…",
+  "scenes": [
+   {
+    "set": "street",
+    "time": "evening",
+    "say": "एक ग़रीब लड़के को सड़क पर पैसों से भरा बटुआ मिला।",
+    "cast": [
+     {
+      "who": "son",
+      "act": "hold",
+      "mood": [
+       "surprised",
+       "neutral"
+      ],
+      "prop": "money"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "say": "घर पर माँ बीमार थी, और दवा के लिए पैसे नहीं थे।",
+    "cast": [
+     {
+      "who": "son",
+      "act": "stand",
+      "mood": "worried"
+     },
+     {
+      "who": "mother",
+      "act": "sit_sad",
+      "mood": "sad"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "say": "वो रात भर सोचता रहा, फिर उसे माँ की सीख याद आई।",
+    "shot": "close",
+    "cast": [
+     {
+      "who": "son",
+      "act": "sit_sad",
+      "mood": [
+       "worried",
+       "neutral"
+      ],
+      "prop": "money"
+     }
+    ]
+   },
+   {
+    "set": "office",
+    "time": "morning",
+    "say": "सुबह उसने बटुआ उसके मालिक को लौटा दिया।",
+    "cast": [
+     {
+      "who": "son",
+      "act": "give",
+      "mood": "neutral",
+      "prop": "money"
+     },
+     {
+      "who": "rich_man",
+      "act": "stand",
+      "mood": [
+       "surprised",
+       "happy"
+      ]
+     }
+    ]
+   },
+   {
+    "set": "office",
+    "time": "morning",
+    "say": "मालिक ने इनाम देना चाहा, पर लड़का मुस्कुराकर चल दिया।",
+    "cast": [
+     {
+      "who": "son",
+      "act": "wave",
+      "mood": "happy"
+     },
+     {
+      "who": "rich_man",
+      "act": "stand",
+      "mood": "surprised"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "evening",
+    "say": "शाम को वही आदमी डॉक्टर को लेकर उसके घर आया।",
+    "cast": [
+     {
+      "who": "doctor",
+      "act": "give",
+      "mood": "happy",
+      "prop": "medicine"
+     },
+     {
+      "who": "mother",
+      "act": "stand",
+      "mood": [
+       "surprised",
+       "happy"
+      ]
+     },
+     {
+      "who": "rich_man",
+      "act": "stand",
+      "mood": "happy"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "day",
+    "say": "और बोला, आज से तुम्हारी पढ़ाई की ज़िम्मेदारी मेरी है।",
+    "fx": "sparkles",
+    "cast": [
+     {
+      "who": "son",
+      "act": "cheer",
+      "mood": "happy"
+     },
+     {
+      "who": "rich_man",
+      "act": "talk",
+      "mood": "happy"
+     }
+    ]
+   }
+  ],
+  "moral": "ईमानदारी का फल देर से मिलता है, पर मिलता ज़रूर है।"
+ },
+ {
+  "title": "सबसे अमीर कौन",
+  "voice": "male",
+  "hook_caption": "अमीर आदमी ने किसान से पूछा, तुम इतने ख़ुश कैसे रहते हो…",
+  "scenes": [
+   {
+    "set": "office",
+    "time": "night",
+    "say": "सेठ जी के पास सब कुछ था, बस रातों की नींद नहीं थी।",
+    "shot": "close",
+    "cast": [
+     {
+      "who": "rich_man",
+      "act": "sit_sad",
+      "mood": "sad"
+     }
+    ]
+   },
+   {
+    "set": "field",
+    "time": "morning",
+    "say": "एक सुबह उन्होंने खेत में एक किसान को गाते हुए देखा।",
+    "cast": [
+     {
+      "who": "rich_man",
+      "act": "stand",
+      "mood": "surprised"
+     },
+     {
+      "who": "poor_man",
+      "act": "work",
+      "mood": "happy"
+     }
+    ]
+   },
+   {
+    "set": "field",
+    "time": "day",
+    "say": "सेठ ने पूछा, इतनी मेहनत के बाद भी तुम ख़ुश कैसे हो?",
+    "cast": [
+     {
+      "who": "rich_man",
+      "act": "talk",
+      "mood": "worried"
+     },
+     {
+      "who": "poor_man",
+      "act": "stand",
+      "mood": "happy"
+     }
+    ]
+   },
+   {
+    "set": "village",
+    "time": "evening",
+    "say": "किसान मुस्कुराया और उन्हें अपने घर खाने पर ले गया।",
+    "cast": [
+     {
+      "who": "poor_man",
+      "act": "walk",
+      "mood": "happy"
+     },
+     {
+      "who": "rich_man",
+      "act": "walk",
+      "mood": "neutral"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "evening",
+    "say": "छोटे से घर में सब साथ बैठे, और सूखी रोटी भी मीठी लगी।",
+    "cast": [
+     {
+      "who": "poor_man",
+      "act": "eat",
+      "mood": "happy",
+      "prop": "food"
+     },
+     {
+      "who": "daughter",
+      "act": "eat",
+      "mood": "happy",
+      "prop": "food"
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "say": "सेठ को याद आया, उन्होंने अपने बेटे के साथ कब खाया था।",
+    "shot": "close",
+    "cast": [
+     {
+      "who": "rich_man",
+      "act": "stand",
+      "mood": [
+       "sad",
+       "cry"
+      ]
+     }
+    ]
+   },
+   {
+    "set": "home",
+    "time": "night",
+    "say": "उस रात वो जल्दी घर लौटे, और बरसों बाद चैन से सोए।",
+    "fx": "hearts",
+    "cast": [
+     {
+      "who": "son",
+      "act": "hug",
+      "mood": "love"
+     },
+     {
+      "who": "rich_man",
+      "act": "hug",
+      "mood": "love"
+     }
+    ]
+   }
+  ],
+  "moral": "जिसके पास सुकून और अपनों का साथ है, वही सबसे अमीर है।"
+ }
+]

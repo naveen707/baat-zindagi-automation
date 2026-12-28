@@ -1,7 +1,8 @@
 name: Daily Instagram post
 
-# Primary slots: 06:00, 09:00, 12:00, 15:00, 18:00, 21:00 IST.
-# Each slot has two fallback triggers, 12 and 27 minutes later.
+# 9 posts: 06:00, 07:30, 09:00, 12:00, 13:30, 15:00, 18:00, 19:30, 21:00 IST.
+# 1 cartoon story video: 16:30 IST (slot 1630, scripts/daily_story.py).
+# cron-job.org starts each slot on time; these are the backups (on time, +12 and +27 minutes).
 on:
   schedule:
     # TEMPORARY LIVE TEST: Dec 6, 13:44 and 13:49 IST
@@ -13,12 +14,16 @@ on:
     - cron: "30,42,57 9 * * *"
     - cron: "30,42,57 12 * * *"
     - cron: "30,42,57 15 * * *"
+    - cron: "0,12,27 2 * * *"     # 07:30 IST
+    - cron: "0,12,27 8 * * *"     # 13:30 IST
+    - cron: "0,12,27 11 * * *"    # 16:30 IST story video
+    - cron: "0,12,27 14 * * *"    # 19:30 IST
   workflow_dispatch:
     inputs:
       slot:
         description: "Which slot to run (auto = nearest to now)"
         type: choice
-        options: [auto, "06", "09", "12", "15", "18", "21"]
+        options: [auto, "06", "0730", "09", "12", "1330", "15", "1630", "18", "1930", "21"]
         default: auto
       mode:
         description: "dry-run = test; publish = post now (needs PUBLISH_ENABLED=true)"
@@ -76,7 +81,10 @@ jobs:
           from zoneinfo import ZoneInfo
 
           ist = ZoneInfo("Asia/Kolkata")
-          cron_to_slot = {"30,42,57 0 * * *":"06","30,42,57 3 * * *":"09","30,42,57 6 * * *":"12","30,42,57 9 * * *":"15","30,42,57 12 * * *":"18","30,42,57 15 * * *":"21"}
+          cron_to_slot = {"30,42,57 0 * * *":"06","30,42,57 3 * * *":"09","30,42,57 6 * * *":"12","30,42,57 9 * * *":"15","30,42,57 12 * * *":"18","30,42,57 15 * * *":"21",
+                          "0,12,27 2 * * *":"0730","0,12,27 8 * * *":"1330","0,12,27 11 * * *":"1630","0,12,27 14 * * *":"1930"}
+          def at(s):                      # minutes after midnight
+              return int(s[:2]) * 60 + int(s[2:] or 0)
           now = datetime.now(ist)
           scheduled = os.environ["GITHUB_EVENT_NAME"] == "schedule"
           live = os.environ["LIVE"] == "true"
@@ -97,7 +105,7 @@ jobs:
                   "--jq", ".created_at",
               ], text=True).strip()
               stamp = datetime.fromisoformat(created).astimezone(ist)
-              nominal = stamp.replace(hour=int(slot), minute=0, second=0, microsecond=0)
+              nominal = stamp.replace(hour=int(slot[:2]), minute=int(slot[2:] or 0), second=0, microsecond=0)
               if nominal > stamp:
                   nominal -= timedelta(days=1)
               day = nominal.date()
@@ -106,7 +114,7 @@ jobs:
               slot = os.environ["MANUAL_SLOT"]
               if slot == "auto":
                   minute = now.hour * 60 + now.minute
-                  slot = min(cron_to_slot.values(), key=lambda s: abs(int(s) * 60 - minute))
+                  slot = min(cron_to_slot.values(), key=lambda s: abs(at(s) - minute))
               if slot not in cron_to_slot.values():
                   raise ValueError(f"Invalid slot: {slot}")
               fresh = True
@@ -128,12 +136,29 @@ jobs:
           pip install -q pillow numpy
           command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null
 
-      - name: Design the post
+      - name: Keep the Hindi voice between runs (story video)
+        if: steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot == '1630'
+        uses: actions/cache@v4
+        with:
+          path: .voice
+          key: kokoro-v1.0-int8
+
+      - name: Install the story video tools
+        if: steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot == '1630'
+        run: |
+          sudo apt-get install -y -qq libcairo2 > /dev/null
+          pip install -q cairocffi==1.7.1 kokoro-onnx==0.7.0
+
+      - name: Design the post (or make the story video)
         if: steps.slot.outputs.eligible == 'true'
         id: gen
         run: |
           ADV=""; [ "$LIVE" = "true" ] && ADV="--advance"
-          python scripts/autopost.py --slot "${{ steps.slot.outputs.slot }}" --out out $ADV
+          if [ "${{ steps.slot.outputs.slot }}" = "1630" ]; then
+            python scripts/daily_story.py --out out $ADV
+          else
+            python scripts/autopost.py --slot "${{ steps.slot.outputs.slot }}" --out out $ADV
+          fi
 
       - name: Keep a preview of the image (7 days)
         if: steps.slot.outputs.eligible == 'true'
@@ -222,7 +247,7 @@ jobs:
           records[os.environ["SLOT_KEY"]] = "published"
           ledger.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
           PY
-          git add content/post-slots.json content/state.json content/fresh.json
+          git add content/post-slots.json content/state.json content/fresh.json content/story_history.json
           git commit -qm "Published Instagram slot $SLOT_KEY"
           for attempt in 1 2 3; do
             if git pull --rebase origin ${{ github.event.repository.default_branch }} && git push origin HEAD:${{ github.event.repository.default_branch }}; then
@@ -233,12 +258,12 @@ jobs:
           exit 1
 
       - name: Write new quotes for this category
-        # Keeps 3 days of brand-new quotes in stock (scripts/gen_quotes.py). Never affects the post.
-        if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true'
+        # Keeps about 3 days of brand-new quotes in stock (scripts/gen_quotes.py). Never affects the post.
+        if: env.LIVE == 'true' && steps.slot.outputs.eligible == 'true' && steps.slot.outputs.slot != '1630'
         continue-on-error: true
         timeout-minutes: 9
         run: |
-          python scripts/gen_quotes.py --category "${{ steps.gen.outputs.category }}" --target 9
+          python scripts/gen_quotes.py --category "${{ steps.gen.outputs.category }}" --target 12
           git add content/fresh.json content/history.json
           git diff --cached --quiet && exit 0
           git commit -qm "New quotes (${{ steps.gen.outputs.category }})"
