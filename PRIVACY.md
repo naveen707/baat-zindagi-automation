@@ -2,14 +2,32 @@
 
 _Last updated: 28 December 2026_
 
-"Account Automation" is a private tool. Its owner, Naveen Saini, uses it to publish his own posts to his own
-Instagram account [@baatzindgiki.official](https://www.instagram.com/baatzindgiki.official/) and the Facebook Page linked to it.
+"Account Automation" is a Facebook app owned by Naveen Saini. Two tools use it to publish posts to Instagram.
 
-- **Who can use it:** only the owner. It has no sign-up and is not offered to other people.
-- **What it accesses:** the owner's own Page and Instagram account names and IDs, the access tokens needed to publish,
-  and the status of the posts it publishes.
-- **What it does not do:** it does not collect, store, sell or share personal data of followers, visitors or anyone else.
-- **Where data is kept:** access tokens are kept as encrypted GitHub Actions secrets. Published posts and their captions are public.
-- **Deleting data:** the owner can remove the app's access at any time in Facebook settings under Business Integrations,
-  which stops the tokens from working, and can delete the stored tokens from GitHub.
-- **Questions or deletion requests:** message [@baatzindgiki.official](https://www.instagram.com/baatzindgiki.official/) on Instagram.
+## 1. Baat Zindagi Ki (this repository)
+
+A script that publishes the owner's own posts to [@baatzindgiki.official](https://www.instagram.com/baatzindgiki.official/).
+It has no login. It uses the owner's own account names and IDs, and access tokens that are kept as encrypted GitHub Actions secrets.
+
+## 2. AiPostSocial (app.aipostsocial.workers.dev)
+
+A website where the owner, and people the owner has invited, log in with Facebook and connect Instagram accounts that they manage.
+
+**What it stores for a person who logs in**
+- Facebook user ID and name, and a login session (one cookie).
+- For each connected account: Instagram ID, username, profile picture and follower and post counts; the linked Page's ID and name;
+  the Page access token, encrypted.
+- The settings the person enters (such as topic, language and posting times), the posts made for them, and those posts' results
+  (likes, comments, reach and views).
+
+**What it is used for:** only to create, schedule and publish that person's posts and show them the results.
+
+**Who can see it:** the person themselves and the owner of the tool. It is stored on Cloudflare. Posts are designed on GitHub Actions,
+and the settings and text needed to write a post are sent to an AI text service. The data is not sold or used for advertising.
+
+## Removing access and deleting data
+
+- **Disconnect an account** in AiPostSocial: its stored token, settings, posts and results are deleted.
+- **Remove the app** in Facebook settings under Business Integrations: its access tokens stop working.
+- **Delete everything**, including your login record: message
+  [@baatzindgiki.official](https://www.instagram.com/baatzindgiki.official/) on Instagram and ask for deletion.
