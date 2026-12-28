@@ -285,10 +285,15 @@ jobs:
           python scripts/ig_publisher.py story --video-url "${{ steps.host.outputs.video_url }}" $DRY
 
       - name: Post it on the Facebook Page too
-        # Runs after Instagram is posted and recorded. Off until the token has pages_manage_posts.
+        # Runs after Instagram is posted and recorded. Uses the separate Meta app "Baat Zindagi Page".
         if: steps.slot.outputs.eligible == 'true'
         continue-on-error: true
         timeout-minutes: 12
+        env:
+          IG_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          META_APP_ID: "1154825163995200"
+          META_APP_SECRET: ${{ secrets.FB_PAGE_APP_SECRET }}
+          FB_PAGE_ID: "1506269325901569"
         run: |
           DRY="--dry-run"; [ "$LIVE" = "true" ] && DRY=""
           python scripts/ig_publisher.py facebook --image-url "${{ steps.host.outputs.url }}" --video-url "${{ steps.host.outputs.video_url }}" --caption-file out/caption.txt $DRY

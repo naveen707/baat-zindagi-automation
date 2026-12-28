@@ -301,15 +301,19 @@ def cmd_publish(args):
 def cmd_facebook(args):
     """Post the same image or video on the Facebook Page linked to the Instagram account.
 
-    Stays off, without an error, until the token has the pages_manage_posts permission."""
-    token, ig_id = env("IG_PAGE_TOKEN"), env("IG_USER_ID")
+    Uses its own Meta app ("Baat Zindagi Page"): the workflow passes that app's ID, secret and token.
+    Stays off, without an error, until the "Facebook Page setup" workflow has saved a token."""
+    token = env("IG_PAGE_TOKEN", required=False)
+    if not token:
+        print("::notice::Facebook Page posting is off: run the 'Facebook Page setup' workflow first.")
+        return
     scopes = set(debug_token(token).get("scopes", []))
     if "pages_manage_posts" not in scopes:
         print("::notice::Facebook Page posting is off: the token has no pages_manage_posts permission.")
         return
-    page = graph("GET", "me", token, fields="id,name,instagram_business_account{id}")
-    if (page.get("instagram_business_account") or {}).get("id") != ig_id:
-        die(f"Page '{page.get('name')}' is not the one linked to the expected Instagram account. Aborting.")
+    page = graph("GET", "me", token, fields="id,name")
+    if page["id"] != env("FB_PAGE_ID"):
+        die(f"Token is for the Page '{page.get('name')}', not the expected one. Aborting.")
     print(f"Facebook Page OK: {page['name']} ({page['id']})")
     caption = Path(args.caption_file).read_text(encoding="utf-8").strip()
     if args.dry_run:
@@ -343,6 +347,23 @@ def cmd_facebook(args):
             return
         time.sleep(10)
     print("::warning::Facebook accepted the video but is still processing it.")
+
+
+def cmd_fb_setup(_):
+    """Short-lived user token of the Page app -> long-lived -> Page token that does not expire."""
+    long_user, _exp = exchange_long_lived(env("FB_USER_TOKEN"))
+    want = env("FB_PAGE_ID")
+    pages = graph("GET", "me/accounts", long_user, fields="id,name,access_token", limit=100).get("data", [])
+    page = next((p for p in pages if p["id"] == want), None)
+    if not page:
+        die(f"The Baat Zindagi Ki Page was not ticked when the token was made (saw: {', '.join(p['name'] for p in pages) or 'none'}).")
+    mask(page["access_token"])
+    info = debug_token(page["access_token"])
+    if "pages_manage_posts" not in info.get("scopes", []):
+        die("The token has no pages_manage_posts permission. Add it in Graph API Explorer and make the token again.")
+    print(f"Page OK: {page['name']}; token expires: {info.get('expires_at') or 'never'}")
+    set_github_secret("FB_PAGE_TOKEN", page["access_token"])
+    print("Facebook Page setup complete.")
 
 
 def cmd_story(args):
@@ -381,12 +402,13 @@ def main():
     pf.add_argument("--video-url", default="")
     pf.add_argument("--caption-file", required=True)
     pf.add_argument("--dry-run", action="store_true")
+    sub.add_parser("fb-setup")
     ps = sub.add_parser("story")
     ps.add_argument("--video-url", required=True)
     ps.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
     {"setup": cmd_setup, "refresh": cmd_refresh, "check": cmd_check, "post": cmd_post,
-     "publish": cmd_publish, "story": cmd_story, "facebook": cmd_facebook}[args.cmd](args)
+     "publish": cmd_publish, "story": cmd_story, "facebook": cmd_facebook, "fb-setup": cmd_fb_setup}[args.cmd](args)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,28 @@
+name: Facebook Page setup
+
+# Run once (and again if Facebook ends the session): turns the short-lived user token of the Meta app
+# "Baat Zindagi Page" into a Page token and saves it as FB_PAGE_TOKEN. No token is ever printed.
+# Needs the secrets FB_PAGE_APP_SECRET and FB_PAGE_USER_TOKEN.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FB_USER_TOKEN: ${{ secrets.FB_PAGE_USER_TOKEN }}
+      META_APP_ID: "1154825163995200"
+      META_APP_SECRET: ${{ secrets.FB_PAGE_APP_SECRET }}
+      FB_PAGE_ID: "1506269325901569"
+      GH_TOKEN: ${{ secrets.GH_PAT }}
+      GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v27.0' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python scripts/ig_publisher.py fb-setup
