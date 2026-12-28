@@ -1,0 +1,137 @@
+{
+ "title": "ख़ाली दरवाज़ा",
+ "voice": "female",
+ "hook_caption": "माँ रोज़ दो थालियाँ लगाती थीं, पर खाने वाला एक ही था…",
+ "scenes": [
+  {
+   "set": "village",
+   "time": "evening",
+   "say": "माँ हर शाम दरवाज़े पर दो थालियाँ लेकर बैठती थीं।",
+   "cast": [
+    {
+     "who": "grandmother",
+     "act": "sit",
+     "mood": "neutral",
+     "prop": "food"
+    }
+   ]
+  },
+  {
+   "set": "village",
+   "time": "evening",
+   "say": "पड़ोस की बच्ची ने पूछा, ये दूसरी थाली किसके लिए है?",
+   "cast": [
+    {
+     "who": "daughter",
+     "act": "talk",
+     "mood": "neutral"
+    },
+    {
+     "who": "grandmother",
+     "act": "sit",
+     "mood": "neutral",
+     "prop": "food"
+    }
+   ]
+  },
+  {
+   "set": "village",
+   "time": "evening",
+   "say": "माँ मुस्कुराकर बोलीं, मेरे बेटे के लिए, वो आज ज़रूर आएगा।",
+   "cast": [
+    {
+     "who": "daughter",
+     "act": "stand",
+     "mood": [
+      "surprised",
+      "sad"
+     ]
+    },
+    {
+     "who": "grandmother",
+     "act": "talk",
+     "mood": "happy"
+    }
+   ]
+  },
+  {
+   "set": "office",
+   "time": "night",
+   "say": "और शहर में बेटा हर बार कहता, अभी काम बहुत है माँ।",
+   "cast": [
+    {
+     "who": "young_man",
+     "act": "phone",
+     "mood": "neutral",
+     "prop": "phone"
+    }
+   ]
+  },
+  {
+   "set": "village",
+   "time": "night",
+   "say": "एक दिन बच्ची ने उसे फ़ोन किया, आपकी थाली रोज़ ठंडी हो जाती है।",
+   "cast": [
+    {
+     "who": "daughter",
+     "act": "phone",
+     "mood": "sad",
+     "prop": "phone"
+    }
+   ]
+  },
+  {
+   "set": "station",
+   "time": "night",
+   "say": "ये सुनकर वो रो पड़ा, और उसी रात घर के लिए निकल गया।",
+   "cast": [
+    {
+     "who": "young_man",
+     "act": [
+      "cry",
+      "walk"
+     ],
+     "mood": [
+      "cry",
+      "worried"
+     ]
+    }
+   ]
+  },
+  {
+   "set": "village",
+   "time": "evening",
+   "fx": "hearts",
+   "say": "अगली शाम दरवाज़े पर दो लोग थे, और दोनों थालियाँ ख़ाली थीं।",
+   "cast": [
+    {
+     "who": "young_man",
+     "act": [
+      "eat",
+      "hug"
+     ],
+     "mood": [
+      "happy",
+      "love"
+     ],
+     "prop": [
+      "food",
+      null
+     ]
+    },
+    {
+     "who": "grandmother",
+     "act": [
+      "stand",
+      "hug"
+     ],
+     "mood": [
+      "love",
+      "cry"
+     ]
+    }
+   ]
+  }
+ ],
+ "moral": "कोई है जो आज भी आपके घर लौटने की राह देख रहा है।"
+}

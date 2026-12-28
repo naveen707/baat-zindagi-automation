@@ -28,6 +28,7 @@ import story_draw as D  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 BANK = ROOT / "content" / "stories.json"
 HISTORY = ROOT / "content" / "story_history.json"
+NEXT = ROOT / "content" / "next_story.json"      # optional: a chosen story, used once instead of a new one
 IST = timezone(timedelta(hours=5, minutes=30))
 MOODS = ["happy", "neutral", "sad", "cry", "surprised", "worried", "angry", "love"]
 TIMES = ["morning", "day", "evening", "night"]
@@ -247,8 +248,17 @@ def main():
     a = ap.parse_args()
     bank, past = Q.load(BANK, []), Q.load(HISTORY, [])
     order = [x.strip() for x in (os.environ.get("QUOTE_PROVIDERS") or "gemini,pollinations").split(",") if x.strip() in Q.PROVIDERS]
-    story = None
-    if not a.bank:
+    story, chosen = None, False
+    if NEXT.exists():
+        try:
+            s = tidy(json.loads(NEXT.read_text(encoding="utf-8")))
+            why = check(s, past)
+            print(f"chosen story: {why or 'ok: ' + s['title']}")
+            if not why:
+                story, chosen = dict(s, by="chosen", theme="chosen"), True
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+    if not a.bank and not story:
         try:
             story = write_story(past, bank, order)
         except Exception:  # noqa: BLE001
@@ -271,6 +281,8 @@ def main():
             thumb = story_video.make(story, out / "reel.mp4", seed)
     (out / "story.json").write_text(json.dumps(story, ensure_ascii=False, indent=1), encoding="utf-8")
     if a.advance:
+        if chosen:
+            NEXT.unlink()
         past.append({"date": datetime.now(IST).strftime("%Y-%m-%d"), "title": story["title"], "moral": story["moral"], "theme": story["theme"], "by": story["by"]})
         Q.save(HISTORY, past)
     gh = os.environ.get("GITHUB_OUTPUT")

@@ -23,7 +23,7 @@ on:
       slot:
         description: "Which slot to run (auto = nearest to now)"
         type: choice
-        options: [auto, "06", "0730", "09", "12", "1330", "15", "17", "18", "1930", "21"]
+        options: [auto, "06", "0730", "09", "12", "1330", "15", "17", "18", "1930", "21", "extra-story"]
         default: auto
       mode:
         description: "dry-run = test; publish = post now (needs PUBLISH_ENABLED=true)"
@@ -112,6 +112,9 @@ jobs:
               fresh = timedelta(0) <= now - nominal <= timedelta(minutes=90)
           else:
               slot = os.environ["MANUAL_SLOT"]
+              extra = slot == "extra-story"      # one more story video today, by hand
+              if extra:
+                  slot = "17"
               if slot == "auto":
                   minute = now.hour * 60 + now.minute
                   slot = min(cron_to_slot.values(), key=lambda s: abs(at(s) - minute))
@@ -120,6 +123,8 @@ jobs:
               fresh = True
 
           key = f"{day}/test-{slot}" if live_test else f"{day}/{slot}"
+          if not scheduled and extra:
+              key += "-extra"
           ledger = Path("content/post-slots.json")
           records = json.loads(ledger.read_text()) if ledger.exists() else {}
           eligible = fresh and (not live or key not in records)
@@ -260,6 +265,7 @@ jobs:
           ledger.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
           PY
           git add content/post-slots.json content/state.json content/fresh.json content/story_history.json
+          git add -A content/next_story.json 2>/dev/null || true
           git commit -qm "Published Instagram slot $SLOT_KEY"
           for attempt in 1 2 3; do
             if git pull --rebase origin ${{ github.event.repository.default_branch }} && git push origin HEAD:${{ github.event.repository.default_branch }}; then
