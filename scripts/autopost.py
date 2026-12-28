@@ -2,7 +2,8 @@
 """Generate the next post for a time slot: pick a quote, fetch a matching AI background,
 render the Hindi text on it, and write out/post.jpg + out/caption.txt.
 
-Slots (IST): 06 morning(bhakti) | 09 motivation | 12 lesson | 15 family | 18 shayari | 21 night(bhakti)
+Slots (IST): 06 morning(bhakti) | 0730 motivation | 09 motivation | 12 lesson | 1330 family | 15 family |
+             18 shayari | 1930 shayari | 21 night(bhakti)      (1630 = story video, made by daily_story.py)
 
 Background sources, tried in order (all free):
   1. Pollinations.ai text-to-image (no account needed)
@@ -32,7 +33,8 @@ STATE = ROOT / "content" / "state.json"
 W, H = 1080, 1350
 IST = timezone(timedelta(hours=5, minutes=30))
 
-SLOTS = {"06": "morning", "09": "motivation", "12": "lesson", "15": "family", "18": "shayari", "21": "night"}
+SLOTS = {"06": "morning", "0730": "motivation", "09": "motivation", "12": "lesson", "1330": "family", "15": "family",
+         "18": "shayari", "1930": "shayari", "21": "night"}
 
 STYLE = {
     "morning":    {"header": "॥ शुभ प्रभात ॥", "hl": "#FFC93C", "pos": "top",
@@ -398,10 +400,15 @@ def background_for(item, category, order, seed, no_network, first=True):
 
 # ------------------------------------------------------------------ slot + state
 
+def slot_minutes(s):
+    """Minutes after midnight: "09" -> 540, "0730" -> 450."""
+    return int(s[:2]) * 60 + int(s[2:] or 0)
+
+
 def current_slot():
     now = datetime.now(IST)
     mins = now.hour * 60 + now.minute
-    return min(SLOTS, key=lambda s: abs(int(s) * 60 - mins))
+    return min(SLOTS, key=lambda s: abs(slot_minutes(s) - mins))
 
 
 def main():
@@ -422,7 +429,7 @@ def main():
     category = SLOTS[slot]
     bank = json.loads(BANK.read_text(encoding="utf-8"))[category]
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    seed = int(datetime.now(IST).strftime("%Y%m%d")) * 10 + int(slot) // 3
+    seed = int(datetime.now(IST).strftime("%Y%m%d")) * 10 + (int(slot) // 3 if len(slot) == 2 else 1 + 2 * (int(slot) // 600))
     reel_slots = {x.strip().zfill(2) for x in (os.environ.get("REEL_SLOTS", "").strip() or "06,12,18").split(",") if x.strip()}
     want_reel = slot in reel_slots and not a.no_reel
     items = pick_quotes(category, 3 if want_reel else 1, bank, state, a.index)

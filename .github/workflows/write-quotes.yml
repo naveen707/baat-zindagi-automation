@@ -10,7 +10,7 @@ on:
     inputs:
       target:
         description: "Unused quotes to keep per category"
-        default: "9"
+        default: "12"
       save:
         description: "Commit the new quotes (no = just show them)"
         type: choice
@@ -38,7 +38,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Write and check new quotes
-        run: python scripts/gen_quotes.py --target "${{ inputs.target || '9' }}"
+        run: python scripts/gen_quotes.py --target "${{ inputs.target || '12' }}"
       - name: Save them
         if: inputs.save != 'no'
         run: |

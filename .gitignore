@@ -1,3 +1,5 @@
 .env
 *.token
 __pycache__/
+.voice/
+out/

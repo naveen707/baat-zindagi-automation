@@ -17,6 +17,10 @@ Made by **Naveen Saini**.
 
 | Time | Topic |
 |---|---|
+| 7:30 AM | हौसला — motivation |
+| 1:30 PM | रिश्तों की कदर — family |
+| 4:30 PM | 🎬 आज की कहानी — a new 40–45 s cartoon story video |
+| 7:30 PM | दिल की बात — shayari |
 | 6:00 AM | ॥ शुभ प्रभात ॥ — good morning + devotional thought |
 | 9:00 AM | हौसला — motivation |
 | 12:00 PM | ज़िंदगी का सबक — life lessons |
@@ -58,6 +62,9 @@ own schedule stays on as a backup, and the slot ledger stops double posts.
 | `.github/workflows/token-refresh.yml` | Weekly token renewal + health check |
 | `scripts/autopost.py` | Picks the quote, fetches the background, renders the Hindi design |
 | `scripts/ig_publisher.py` | Instagram Graph API publishing, token handling, safety checks |
+| `scripts/daily_story.py` | Writes and checks a new story every day, then makes the video |
+| `scripts/story_video.py` · `story_draw.py` | Voice, captions, music and the vector characters, places and acting |
+| `content/stories.json` | Hand-written stories, used when no AI story passes the checks |
 | `content/bank.json` | 150 original Hindi quotes with matching image prompts |
 | `assets/fonts/` | Mukta & Rozha One (SIL Open Font License) |
 
