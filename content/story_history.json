@@ -26,5 +26,12 @@
   "moral": "अन्न का हर एक कौर बहुत अनमोल होता है।",
   "theme": "रोटी की क़दर",
   "by": "gemini:gemini-flash-lite-latest"
+ },
+ {
+  "date": "2026-12-31",
+  "title": "क़ीमती घड़ी",
+  "moral": "कमाए गए धन से ज़्यादा ज़रूरी अपनों का साथ होता है।",
+  "theme": "पैसे से बड़ा वक़्त",
+  "by": "gemini:gemini-flash-lite-latest"
  }
 ]
