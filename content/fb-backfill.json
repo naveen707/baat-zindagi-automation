@@ -61,7 +61,7 @@
  },
  "18129295753926658": {
   "at": "2027-01-01T08:06:27+00:00",
-  "fb": "started",
+  "fb": "failed",
   "ig": "https://www.instagram.com/reel/DgxKdS1ImE8/",
   "type": "VIDEO"
  },
@@ -130,5 +130,6 @@
   "fb": "1506269325901569_122119950621562739",
   "ig": "https://www.instagram.com/p/Dgw1ouKkY4u/",
   "type": "IMAGE"
- }
+ },
+ "_paused": "400 GraphMethodException 100/33: Unsupported get request. Object with ID '1677548910781193' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api"
 }
